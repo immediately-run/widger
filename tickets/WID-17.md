@@ -32,3 +32,6 @@ _2026-12-29: claimed by Claude._
 _2026-12-29: a pull request there has the settings and the CI step, which the owner approved. Left: the owner's merge._
 
 _2026-12-29: the move test passes on all 48 pages._
+
+_2026-12-29: merged. The repository had meanwhile got settings and the check from another change, so the pull request only added
+the comparison with the main branch. The move test passes on all 69 pages that it has now._

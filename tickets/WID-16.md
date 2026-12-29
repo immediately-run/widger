@@ -32,3 +32,5 @@ _2026-12-29: claimed by Claude._
 _2026-12-29: [vitrina #8](https://github.com/neumark/vitrina/pull/8) has the settings and a new workflow, which the owner approved.
 `link-broken` is off for the demo library, whose `resource` names a file of the media library. The move test passes on all
 3 pages. Left: the owner's merge._
+
+_2026-12-29: merged. The workflow passes on `main`._
