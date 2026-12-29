@@ -80,6 +80,36 @@ export function readRepository(input: Iterable<FileInput>, given?: Settings): Re
   return { settings, files, bases: bases.sort((a, b) => comparePaths(a.path, b.path)) };
 }
 
+/** The Markdown file at a path, inside a knowledge base or not. Undefined for anything else. */
+export function markdownAt(repository: Repository, path: string): MarkdownFile | undefined {
+  let known = markdownFiles.get(repository);
+  if (!known) markdownFiles.set(repository, (known = new Map(repository.bases.flatMap((base) => base.markdown.map((file) => [file.path, file] as const)))));
+  const file = known.get(path);
+  const text = repository.files.get(path);
+  if (file || typeof text !== 'string' || !MARKDOWN.test(path)) return file;
+  const read = readMarkdown(path, text);
+  known.set(path, read);
+  return read;
+}
+
+const markdownFiles = new WeakMap<Repository, Map<string, MarkdownFile>>();
+
+/** Whether a path is a file, or a folder with files in it. */
+export function exists(repository: Repository, path: string): boolean {
+  if (path === '' || repository.files.has(path)) return true;
+  let known = folders.get(repository);
+  if (!known) {
+    known = new Set<string>();
+    for (const file of repository.files.keys()) {
+      for (let at = file.lastIndexOf('/'); at > 0 && !known.has(file.slice(0, at)); at = file.lastIndexOf('/', at - 1)) known.add(file.slice(0, at));
+    }
+    folders.set(repository, known);
+  }
+  return known.has(path);
+}
+
+const folders = new WeakMap<Repository, Set<string>>();
+
 const MARKDOWN = /\.mdx?$/;
 
 /** R-WID-3: without `bases`, a folder is a knowledge base when its `index.md` has `okf_version`. */

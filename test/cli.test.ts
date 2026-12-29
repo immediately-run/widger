@@ -23,9 +23,9 @@ function folder(texts: Record<string, string>, { git = true } = {}): string {
 }
 
 test('exit code 0 without errors, and 1 with errors', () => {
-  const good = run(['check'], folder({ 'index.md': ROOT_INDEX, 'a.md': withFrontmatter('type: Note', 'x-widger-id: a') }));
+  const good = run(['check'], folder({ 'index.md': `${ROOT_INDEX}[a](a.md)\n`, 'a.md': withFrontmatter('type: Note', 'x-widger-id: a') }));
   assert.deepEqual(good, { code: 0, stdout: '0 errors and 0 warnings in 1 page, in 1 knowledge base.' });
-  const bad = run(['check'], folder({ 'kb/index.md': ROOT_INDEX, 'kb/a.mdx': '---\ntype: A\ntype: B\n---\n', 'kb/b.mdx': withFrontmatter('type: Note', 'x-widger-id: b') }));
+  const bad = run(['check'], folder({ 'kb/index.md': `${ROOT_INDEX}[b](b.mdx)\n`, 'kb/a.mdx': '---\ntype: A\ntype: B\n---\n', 'kb/b.mdx': withFrontmatter('type: Note', 'x-widger-id: b') }));
   assert.equal(bad.code, 1);
   assert.match(bad.stdout!, /^kb\/a\.mdx:3: error: .* \[frontmatter-invalid\]\n\n1 error and 0 warnings in 1 page, in 1 knowledge base\.\nOther OKF tools treat 1 \.mdx page as plain files\.$/);
 });
@@ -81,8 +81,10 @@ test('the command prints and exits as run() says', () => {
 const git = (root: string, ...args: string[]): string =>
   execFileSync('git', ['-C', root, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
 
+const NOT_LISTED = '{"rules":{"page-unlisted":"off"}}';
+
 /** A repository with two pages on main, on a new branch. */
-function branch(settings = '{}'): string {
+function branch(settings = NOT_LISTED): string {
   const root = folder({ 'index.md': ROOT_INDEX, 'a.md': withFrontmatter('type: Note', 'x-widger-id: one'), 'b.md': withFrontmatter('type: Note', 'x-widger-id: two'), '.widger/config.json': settings });
   git(root, 'checkout', '-q', '-b', 'main');
   git(root, 'add', '.');
@@ -127,7 +129,7 @@ test('--against allows a move, and ignores what main did since', () => {
 
 test('--against reads main with its own settings, so changing idKey hides nothing', () => {
   const root = branch();
-  writeFileSync(join(root, '.widger/config.json'), '{"idKey":"x-other","rules":{"id-missing":"off"}}');
+  writeFileSync(join(root, '.widger/config.json'), '{"idKey":"x-other","rules":{"id-missing":"off","page-unlisted":"off"}}');
   assert.deepEqual(rulesReported(root, '--against', 'main'), ['id-removed a.md', 'id-removed b.md']);
 });
 
@@ -142,7 +144,7 @@ test('--against says what is wrong when it can not compare', () => {
 });
 
 test('--fix writes the IDs, and a second run changes nothing', () => {
-  const root = folder({ 'index.md': ROOT_INDEX, 'a.md': page(), 'b.mdx': page() });
+  const root = folder({ 'index.md': `${ROOT_INDEX}[a](a.md) [b](b.mdx)\n`, 'a.md': page(), 'b.mdx': page() });
   const { code, stdout } = run(['check', '--fix', '--strict'], root);
   assert.equal(code, 0);
   assert.match(stdout!, /^a\.md: repaired\nb\.mdx: repaired\n0 errors and 0 warnings/);

@@ -35,8 +35,8 @@ test('that check finds a rule with no examples, no passing one or no reported on
 
 /** The rules in SPEC.md that later tickets build. */
 const NOT_BUILT = new Set([
-  'link-broken', 'link-section', 'pagelink-invalid', 'pagelink-stale',
-  'mdx-invalid', 'mdx-not-ready', 'library-undescribed', 'component-unknown', 'component-props', 'page-unlisted', 'index-stale',
+  'pagelink-invalid', 'pagelink-stale',
+  'mdx-invalid', 'mdx-not-ready', 'library-undescribed', 'component-unknown', 'component-props', 'index-stale',
 ]);
 
 test('the rules and their severities are those in SPEC.md', () => {

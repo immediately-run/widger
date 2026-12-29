@@ -1,10 +1,12 @@
 ---
 id: WID-5
 title: WID-5 — Check links, path fields and unlisted pages
-status: available
+status: done
 depends_on: [WID-3]
 order: 50
 tags: [check]
+assignee: Claude
+updated: 2026-12-29
 ---
 
 **Depends on:** WID-3.
@@ -19,9 +21,13 @@ Widger's own link reading for `.md` and `.mdx`, and the rules `link-broken`, `li
 
 ### Exit criteria
 
-- [ ] `npm test`: each new rule has an example that passes and one that it reports
-- [ ] `npm test`: covers inline, reference and image links, path fields, links from the root, encoded paths and links that leave the knowledge base
+- [x] `npm test`: each new rule has an example that passes and one that it reports
+- [x] `npm test`: covers inline, reference and image links, path fields, links from the root, encoded paths and links that leave the knowledge base
 
 ## Status
 
 _filed 2026-12-29._
+
+_2026-12-29: claimed by Claude._
+
+_2026-12-29: done._
