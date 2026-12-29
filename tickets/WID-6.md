@@ -15,14 +15,17 @@ MDX pages must read the same in both of Grove's modes, and a `PageLink` must lea
 
 ### What to build
 
-The rules `mdx-invalid`, `mdx-not-ready`, `component-unknown`, `component-props`, `pagelink-invalid` and `pagelink-stale`, and the part of `check --fix` that corrects `PageLink` paths (R-WID-11, R-WID-13, R-WID-15, R-WID-19).
+The rules `mdx-invalid`, `mdx-not-ready`, `component-unknown`, `component-props`, `library-undescribed`, `pagelink-invalid` and `pagelink-stale`, and the part of `check --fix` that corrects `PageLink` paths (R-WID-11, R-WID-13, R-WID-15, R-WID-19).
 
 ### Exit criteria
 
 - [ ] `npm test`: each new rule has an example that passes and one that it reports
 - [ ] `npm test`: after a plain `git mv`, `check --fix` repairs every `PageLink` to the page and keeps each section
+- [ ] `npm test`: changing a library's pin in `immediately.run.json` fails `check` until the description file for the new commit is there, and the finding prints the download command
 - [ ] `npm test`: Grove's own `viewer.manifest.json` is accepted as a component description file
 
 ## Status
 
 _filed 2026-12-29._
+
+_2026-12-29: `library-undescribed` added, after the owner decided how copies of description files are kept up to date (R-WID-15)._

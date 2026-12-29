@@ -56,7 +56,7 @@ A knowledge base is useful with only Git and a text editor:
   | `exclude` | none | folders and files to leave out, as glob patterns |
   | `pathFields` | OKF's own | more frontmatter fields that hold paths, such as `x-example.editions[].resource` |
   | `types` | none | page type → JSON Schema file ([R-WID-14](#5-types-and-components)) |
-  | `components` | none | component description files ([R-WID-15](#5-types-and-components)) |
+  | `components` | none | description files for the viewer's own components ([R-WID-15](#5-types-and-components)) |
   | `index` | `manual` | who writes `index.md`: `manual` or `generated` ([R-WID-16](#6-index-files)) |
   | `rules` | [the table](#7-checks) | rule name → `error`, `warning` or `off` |
 
@@ -136,8 +136,15 @@ A knowledge base is useful with only Git and a text editor:
   the only way to add a rule: a repository can't supply code for `check` to run.
 - **R-WID-15 (components).** A component description file lists components and their properties.
   The format is the one [Grove](https://github.com/immediately-run/grove) uses for its own
-  components, `viewer.manifest.json`, with one added property type, `page-id`. Widger reads component names, property types and
-  which properties are required, and runs no component code.
+  components, `viewer.manifest.json`, with one added property type, `page-id`. Widger reads
+  component names, property types and which properties are required, and runs no component code.
+  - **Libraries.** A knowledge base that opens in Grove can name component libraries in its
+    `immediately.run.json`, each pinned to a commit. The repository keeps a copy of each one's
+    description file as `.widger/libraries/<name>@<commit>.json`. When the copy for the pinned
+    commit is missing, `check` reports it and prints the command that downloads it. `check`
+    itself stays off the network.
+  - **The viewer's own components** come from the files in `components`. They have no pin, so
+    `check` can't tell when such a copy is out of date.
   - `PageLink` is built in and needs no file.
   - A property of type `page-id` must hold the ID of a page in the same knowledge base.
   - When `components` lists no file, unknown components are not reported, because Widger can't
@@ -173,6 +180,7 @@ A knowledge base is useful with only Git and a text editor:
   | `pagelink-stale` | error | a `PageLink` whose path isn't its page's path |
   | `mdx-invalid` | error | a `.mdx` page that breaks R-WID-13 |
   | `mdx-not-ready` | warning | a `.md` page that breaks R-WID-13 |
+  | `library-undescribed` | error | a library with no description file for its pinned commit |
   | `component-unknown` | error | a component that no description file lists |
   | `component-props` | error | a missing, unknown or wrongly typed property |
   | `page-unlisted` | warning | a page that no `index.md` in its knowledge base links to |
