@@ -1,11 +1,12 @@
 ---
 id: WID-16
 title: WID-16 — Use Widger in Vitrina
-status: in-progress
+status: done
 depends_on: [WID-13]
 order: 160
 tags: [adoption]
 assignee: Claude
+updated: 2026-12-29
 ---
 
 **Depends on:** WID-13.
@@ -20,8 +21,8 @@ In the `vitrina` repository, by pull request: settings with `idKey` set to `x-vi
 
 ### Exit criteria
 
-- [ ] CI in `vitrina` runs `widger check` with no errors, on settings only
-- [ ] the move test from WID-8 passes on every page
+- [x] CI in `vitrina` runs `widger check` with no errors, on settings only
+- [x] the move test from WID-8 passes on every page
 
 ## Status
 
@@ -34,3 +35,5 @@ _2026-12-29: [vitrina #8](https://github.com/neumark/vitrina/pull/8) has the set
 3 pages. Left: the owner's merge._
 
 _2026-12-29: merged. The workflow passes on `main`._
+
+_2026-12-29: done._
