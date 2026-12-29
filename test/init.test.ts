@@ -90,7 +90,7 @@ test('--grove adds a marker and a home page, and changes no existing file', () =
   assert.deepEqual(added, ['kb/home.mdx', 'kb/immediately.run.json']);
   for (const [path, text] of Object.entries(plain)) assert.equal(files[path], text);
   assert.deepEqual(JSON.parse(files['kb/immediately.run.json']!), { opensWith: { task: 'open-wiki', version: '1.0' }, kind: 'wiki' });
-  assert.equal(files['kb/home.mdx'], '---\ntitle: "Ours: all"\ndescription: What <we> know\nrender: safe\n---\n\nWhat \\<we\\> know\n\nStart at the [contents](index.md).\n');
+  assert.equal(files['kb/home.mdx'], '---\ntitle: "Ours: all"\nsite: "Ours: all"\ndescription: What <we> know\nrender: safe\n---\n\nWhat \\<we\\> know\n\nStart at the [contents](index.md).\n');
   assert.equal(errorsOf(root), 0);
   assert.match(run(['init', 'kb', '--grove'], root).stdout!, /^Nothing to change/);
 

@@ -90,8 +90,8 @@ function groveFiles(files: Files, folder: string): Change[] {
   const [marker, home, index] = ['immediately.run.json', 'home.mdx', 'index.md'].map((name) => (folder === '' ? name : `${folder}/${name}`)) as [string, string, string];
   const { title, description } = readMarkdown(index, files.get(index)!.text!).frontmatter;
   const name = typeof title === 'string' ? title : 'Knowledge base';
-  // Safe mode shows the content of pages, and runs no code from them.
-  const fields = { title: name, ...(typeof description === 'string' ? { description } : {}), render: 'safe' };
+  // `site` is the name at the top of the wiki. Safe mode shows the content of pages, and runs no code from them.
+  const fields = { title: name, site: name, ...(typeof description === 'string' ? { description } : {}), render: 'safe' };
   const lines = Object.entries(fields).map(([key, value]) => `${key}: ${renderValue(value)}`);
   const text = `---\n${lines.join('\n')}\n---\n\n${typeof description === 'string' ? `${escapeText(description).trim()}\n\n` : ''}Start at the [contents](index.md).\n`;
   return [
