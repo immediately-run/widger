@@ -10,7 +10,8 @@ an ID that stays with a page when it moves, several knowledge bases in one repos
 It is a format and a command, not a wiki or a service. The pages stay useful with only Git and a text
 editor. Widger does for knowledge bases what [Dibber](https://github.com/immediately-run/dibber) does for tickets.
 
-> Not on npm yet. Until then, run it from a clone: `npm ci`, then `node <clone>/src/cli/main.ts` in place of `widger`.
+> 1.0 isn't out yet. Release candidates are published to npm as `@immediately-run/widger@next`. You can also run it
+> from a clone: `npm ci`, then `node <clone>/src/cli/main.ts` in place of `widger`.
 
 ## Start
 

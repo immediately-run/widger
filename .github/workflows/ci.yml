@@ -1,8 +1,13 @@
+# Tests every pull request and every push to main. Publishes to npm when a GitHub Release is published
+# ([WID-13](../../tickets/WID-13.md)). It uses npm's trusted publishing, so no npm token is stored anywhere:
+# npm accepts this repository, this file name and the environment `npm`. docs/releasing.md has the steps.
 name: ci
 on:
   push:
     branches: [main]
   pull_request:
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -26,3 +31,30 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  publish:
+    if: github.event_name == 'release'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm exchanges this for a credential that works once
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No registry-url: it writes an .npmrc whose token would be used instead of trusted publishing.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Its npm is new enough for trusted publishing, which needs 11.5.1.
+          node-version: 24
+      - run: npm ci
+      - name: Publish
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        # On two lines, because a failure inside `npm publish --tag "$(…)"` wouldn't stop the publish.
+        run: |
+          npm_tag=$(node scripts/release-tag.ts "$TAG")
+          npm publish --tag "$npm_tag"

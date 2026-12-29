@@ -1,7 +1,6 @@
 {
   "name": "@immediately-run/widger",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0-rc.1",
   "description": "Keep knowledge bases in Git: check and reorganize folders of Open Knowledge Format pages without breaking links.",
   "license": "Apache-2.0",
   "repository": {
@@ -24,12 +23,16 @@
     "templates/",
     "SPEC.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": false,
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
     "build": "node scripts/build.ts",
+    "prepack": "npm run build",
     "typecheck": "tsc -p tsconfig.library.json && tsc -p tsconfig.json",
     "test": "npm run typecheck && node --test \"test/*.test.ts\"",
     "test:live": "node test/live/grove.ts && node test/live/check-app.ts && node test/live/agent.ts"

@@ -38,3 +38,10 @@ test('its library works, and so do its types', () => {
   // Without `skipLibCheck`, so a type from a package that isn't there is an error.
   node([join(root, 'node_modules/typescript/bin/tsc'), '--noEmit', '--strict', '--module', 'nodenext', '--target', 'es2023', '--lib', 'es2023,dom', '--types', '', 'use.ts']);
 });
+
+test('a release needs the tag of its version, and a candidate goes to `next`', () => {
+  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
+  const script = join(root, 'scripts/release-tag.ts');
+  assert.equal(node([script, `v${version}`]), version.includes('-') ? 'next\n' : 'latest\n');
+  assert.throws(() => node([script, 'v0.0.1']), /package\.json says/);
+});
