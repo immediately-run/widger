@@ -1,11 +1,12 @@
 ---
 id: WID-20
 title: WID-20 — Release Widger 1.0
-status: in-progress
+status: done
 depends_on: [WID-11, WID-14, WID-15, WID-16, WID-17, WID-18, WID-19]
 order: 200
 tags: [release]
 assignee: Claude
+updated: 2026-12-29
 ---
 
 **Depends on:** WID-11, WID-14, WID-15, WID-16, WID-17, WID-18, WID-19.
@@ -20,9 +21,9 @@ Take the definition of done out of `spec/TOOL_SPEC.md`, start `SPEC_HISTORY.md`,
 
 ### Exit criteria
 
-- [ ] each of the 11 points is linked to its evidence in this ticket's Status
-- [ ] `npm view @immediately-run/widger version` prints 1.0.0
-- [ ] `git tag` lists `spec-v1.0`
+- [x] each of the 11 points is linked to its evidence in this ticket's Status
+- [x] `npm view @immediately-run/widger version` prints 1.0.0
+- [x] `git tag` lists `spec-v1.0`
 
 ## Status
 
@@ -54,3 +55,8 @@ let `examples/check-app` use 1.0.0._
 
 _2026-12-29: `1.0.0` is on npm under `latest`, published by the workflow. Left: the tag `spec-v1.0`, which the owner pushes, and the
 trial of `examples/check-app` with 1.0.0, once esm.sh has it._
+
+_2026-12-29: the owner pushed `spec-v1.0`, on the same commit as `v1.0.0`. `examples/check-app` passes on immediately.run with 1.0.0 from
+npm, through esm.sh._
+
+_2026-12-29: done._
