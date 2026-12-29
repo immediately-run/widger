@@ -32,7 +32,7 @@
     "build": "node scripts/build.ts",
     "typecheck": "tsc -p tsconfig.library.json && tsc -p tsconfig.json",
     "test": "npm run typecheck && node --test \"test/*.test.ts\"",
-    "test:live": "node test/live/grove.ts && node test/live/check-app.ts"
+    "test:live": "node test/live/grove.ts && node test/live/check-app.ts && node test/live/agent.ts"
   },
   "devDependencies": {
     "@immediately-run/mdx-plugins": "0.8.2",

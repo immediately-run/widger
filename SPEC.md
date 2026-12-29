@@ -26,6 +26,8 @@ A knowledge base is useful with only Git and a text editor:
 - **Find a page by ID:** `grep -rn "k7m2p9xq4t" .`
 - **Add a page:** write a `.md` file with a `type`, and link to it from `index.md`. The ID can be
   left out; `widger check --fix` adds it later.
+- **Replace a page:** write the new page, and set `status: deprecated` and `superseded_by` in the
+  old one's frontmatter.
 - **Move a page:** move the file, then correct the links to it. This is the step the tool is
   most useful for.
 
