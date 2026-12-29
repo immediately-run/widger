@@ -8,6 +8,8 @@ export { fix } from './fix.ts';
 export type { FixOptions } from './fix.ts';
 export { newId, pageIds } from './ids.ts';
 export type { PageId, RandomBytes } from './ids.ts';
+export { afterMove, move } from './move.ts';
+export type { MoveOptions, MoveResult } from './move.ts';
 export { listPages, newPage, setFields } from './pages.ts';
 export type { NewPage, NewPageOptions, PageFilter, PageSummary } from './pages.ts';
 export { OKF_PATH_FIELDS, pathFieldValues } from './pathFields.ts';

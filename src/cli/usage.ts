@@ -35,6 +35,10 @@ Commands:
   set PATH NAME=VALUE ...  change frontmatter fields of one page
     --unset NAME           remove a field; can be repeated
     --dry-run              show the change and write nothing
+  move FROM TO             move or rename a page or folder, and correct every link to it
+                           TO is the new path; with / at the end, the folder to put it in
+    --stub                 leave a deprecated page at the old path that points to the new one
+    --dry-run              show the changes and write nothing
 
 A NAME can reach into nested fields with dots. A VALUE is text, a number, true or false,
 or a list such as '[a, b]'.

@@ -55,7 +55,9 @@ export interface Repository {
  * unless they are passed in. Throws a `SettingsError` for settings that can't be used.
  */
 export function readRepository(input: Iterable<FileInput>, given?: Settings): Repository {
-  const files = toFileMap(input);
+  const inputs = [...input];
+  const files = toFileMap(inputs);
+  const sources = new Map(inputs.map((file) => [file.path, file]));
   const settings = given ?? readSettings(files.has(SETTINGS_PATH) ? textOf(files, SETTINGS_PATH) : undefined);
   const paths = [...files.keys()].sort(comparePaths);
 
@@ -74,11 +76,25 @@ export function readRepository(input: Iterable<FileInput>, given?: Settings): Re
   const bases = found.map(({ path, ...rest }, i): KnowledgeBase => {
     const isExcluded = excluder(rest.exclude);
     const own = owned.get(found[i]!)!.filter((file) => !isExcluded(file));
-    const markdown = own.filter((file) => MARKDOWN.test(file) && files.get(file) !== null).map((file) => readMarkdown(file, textOf(files, file)));
+    const markdown = own.filter((file) => MARKDOWN.test(file) && files.get(file) !== null).map((file) => readOnce(sources.get(file), file, textOf(files, file)));
     return { path, settings: rest, files: own, markdown, pages: markdown.filter((file): file is Page => file.kind === 'page') };
   });
   return { settings, files, bases: bases.sort((a, b) => comparePaths(a.path, b.path)) };
 }
+
+/**
+ * Reading Markdown is most of the work. An app checks again after every edit and a move checks
+ * twice, with the same objects for the files that didn't change, so those are read only once.
+ */
+function readOnce(source: FileInput | undefined, path: string, text: string): MarkdownFile {
+  const known = source && readFiles.get(source);
+  if (known && known.path === path && known.text === text) return known;
+  const file = readMarkdown(path, text);
+  if (source) readFiles.set(source, file);
+  return file;
+}
+
+const readFiles = new WeakMap<FileInput, MarkdownFile>();
 
 /** The Markdown file at a path, inside a knowledge base or not. Undefined for anything else. */
 export function markdownAt(repository: Repository, path: string): MarkdownFile | undefined {

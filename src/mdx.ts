@@ -12,7 +12,15 @@ import type { KnowledgeBase, MarkdownFile } from './repository.ts';
 export type Tag = MdxJsxFlowElement | MdxJsxTextElement;
 
 /** Everything in a file that breaks R-WID-13. For a `.md` file: everything that would, as `.mdx`. */
-export function mdxProblems(file: MarkdownFile): MdxError[] {
+export function mdxProblems(file: MarkdownFile): readonly MdxError[] {
+  let known = problemsOf.get(file);
+  if (!known) problemsOf.set(file, (known = findProblems(file)));
+  return known;
+}
+
+const problemsOf = new WeakMap<MarkdownFile, readonly MdxError[]>();
+
+function findProblems(file: MarkdownFile): MdxError[] {
   const before = linesBefore(file);
   let tree: Root;
   try {
@@ -67,6 +75,7 @@ export interface PageLink {
   /** Where its Markdown link leads. */
   target: Target;
   link: Link;
+  tag: Tag;
   line: number;
 }
 
@@ -86,7 +95,7 @@ export function pageLinksOf(file: MarkdownFile, base: KnowledgeBase): { valid: P
     const [only] = inside;
     const range = only?.type === 'link' && inside.length === 1 ? only.position : undefined;
     const link = range && contentOf(file).links.findLast((candidate) => candidate.start >= range.start.offset! + file.bodyStart && candidate.end <= range.end.offset! + file.bodyStart);
-    if (link) valid.push({ id: id.value, target: resolve(link.url, file.path, base.path), link, line });
+    if (link) valid.push({ id: id.value, target: resolve(link.url, file.path, base.path), link, tag, line });
     else invalid.push({ message: `Put exactly one Markdown link in PageLink, such as <PageLink id="${id.value}">[Title](page.md)</PageLink>`, line });
   }
   return { valid, invalid };

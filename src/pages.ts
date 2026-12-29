@@ -7,6 +7,7 @@ import type { FieldChanges, FrontmatterValue } from './fields.ts';
 import { idsOf, newId, readId, sameId, withId } from './ids.ts';
 import type { RandomBytes } from './ids.ts';
 import { baseOf } from './links.ts';
+import { escapeText } from './move.ts';
 import { readMarkdown, readRepository } from './repository.ts';
 import type { Page } from './repository.ts';
 import type { Settings } from './settings.ts';
@@ -92,7 +93,7 @@ export function newPage(files: Iterable<FileInput>, { path, type, title, fields 
 
   const { idKey } = repository.settings;
   const lines = Object.entries({ type, title }).map(([key, value]) => `${key}: ${renderValue(value)}\n`);
-  const start = readMarkdown(path, `---\n${lines.join('')}---\n\n# ${title.replace(/\s+/g, ' ').replace(/[\\`*_[\]<>{}#]/g, '\\$&')}\n`);
+  const start = readMarkdown(path, `---\n${lines.join('')}---\n\n# ${escapeText(title)}\n`);
   const text = changeFields(start, fields);
   const withFields = readMarkdown(path, text);
   if (readId(withFields, idKey).state !== 'missing') throw new EditError('Leave out the ID. A new page gets one of its own');

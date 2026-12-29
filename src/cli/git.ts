@@ -1,6 +1,6 @@
 // Reads a repository's files from disk ([WID-3](../../tickets/WID-3.md)).
 import { execFileSync } from 'node:child_process';
-import { accessSync, constants, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { accessSync, constants, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import type { Change, FileInput } from '../files.ts';
 import { pageIds } from '../ids.ts';
@@ -53,12 +53,19 @@ export function readFiles(root: string): FileInput[] {
 }
 
 /** Write changes to disk. Checks them all first, and writes none if one can't be written. */
-export function writeChanges(root: string, before: readonly FileInput[], changes: readonly Change[]): void {
+export function writeChanges(root: string, before: readonly FileInput[], changes: readonly Change[], moves: readonly { from: string; to: string }[] = []): void {
   const texts = new Map(before.map(({ path, text }) => [path, text]));
-  for (const { path } of changes) {
+  const oldPaths = new Map(moves.map(({ from, to }) => [to, from]));
+  for (const { from, to } of moves) {
+    if (!lstatSync(join(root, from), { throwIfNoEntry: false })) throw new UsageError(`${from} is gone. Nothing was changed`);
+    checkNewPath(root, to, from);
+  }
+  for (const change of changes) {
+    // A stub is written where a file is moved away, so it replaces nothing.
+    if (moves.some(({ from }) => from === change.path)) continue;
+    const path = oldPaths.get(change.path) ?? change.path;
     if (!texts.has(path)) {
-      if (existsSync(join(root, path))) throw new UsageError(`${path} exists already. Nothing was written`);
-      if (tryGit(root, 'check-ignore', '--', path) !== undefined) throw new UsageError(`${path} would be ignored by Git. Nothing was written`);
+      checkNewPath(root, path);
       continue;
     }
     // Also differs for a file that isn't UTF-8, where writing the text would change other bytes.
@@ -71,9 +78,32 @@ export function writeChanges(root: string, before: readonly FileInput[], changes
       throw new UsageError(`${path} can't be written. Nothing was written`);
     }
   }
+  for (const { from, to } of moves) {
+    mkdirSync(dirname(join(root, to)), { recursive: true });
+    renameSync(join(root, from), join(root, to));
+  }
+  for (const { from } of moves) removeEmptyFolders(root, dirname(from));
   for (const { path, text } of changes) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
+  }
+}
+
+function checkNewPath(root: string, path: string, from?: string): void {
+  const [there, old] = [path, from].map((name) => (name === undefined ? undefined : lstatSync(join(root, name), { throwIfNoEntry: false })));
+  // On a disk that ignores case, a.md is there already when A.md is renamed to it.
+  const isSameFile = there !== undefined && there.ino === old?.ino && there.dev === old.dev;
+  if (there && !isSameFile) throw new UsageError(`${path} exists already. Nothing was written`);
+  if (tryGit(root, 'check-ignore', '--', path) !== undefined) throw new UsageError(`${path} would be ignored by Git. Nothing was written`);
+}
+
+/** Git doesn't keep empty folders, so a move takes them away too. */
+function removeEmptyFolders(root: string, folder: string): void {
+  for (let path = folder; path !== '.' && path !== ''; path = dirname(path)) {
+    const full = join(root, path);
+    if (!existsSync(full)) continue;
+    if (readdirSync(full).length > 0) return;
+    rmdirSync(full);
   }
 }
 
