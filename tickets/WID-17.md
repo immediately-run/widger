@@ -1,0 +1,27 @@
+---
+id: WID-17
+title: WID-17 — Use Widger in the private repository with two knowledge bases
+status: available
+depends_on: [WID-13]
+order: 170
+tags: [adoption]
+---
+
+**Depends on:** WID-13.
+
+### Why
+
+It is the case that needs several knowledge bases in one repository.
+
+### What to build
+
+In that repository, by pull request: settings for both knowledge bases, and `check` in CI. This repository is public, so nothing from the private one is quoted here. **The CI change needs the owner's approval.**
+
+### Exit criteria
+
+- [ ] its CI runs `widger check` with no errors on both knowledge bases, on settings only
+- [ ] the move test from WID-8 passes on every page
+
+## Status
+
+_filed 2026-12-29._
