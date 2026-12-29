@@ -1,0 +1,40 @@
+{
+  "name": "@immediately-run/widger",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Keep knowledge bases in Git: check and reorganize folders of Open Knowledge Format pages without breaking links.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/immediately-run/widger.git"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "SPEC.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.json",
+    "test": "npm run typecheck && node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@immediately-run/mdx-plugins": "0.8.2",
+    "@okforest/okf": "0.22.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}
