@@ -51,3 +51,6 @@ _2026-12-29: prepared version 1.0.0 and the format's history. The definition of 
 
 _Left for the owner: publish the GitHub Release `v1.0.0`. Then tag `spec-v1.0` as [docs/releasing.md](../docs/releasing.md) says, and
 let `examples/check-app` use 1.0.0._
+
+_2026-12-29: `1.0.0` is on npm under `latest`, published by the workflow. Left: the tag `spec-v1.0`, which the owner pushes, and the
+trial of `examples/check-app` with 1.0.0, once esm.sh has it._
