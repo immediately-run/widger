@@ -22,3 +22,5 @@ Publishing a GitHub Release publishes `@immediately-run/widger` to npm. The `pub
 
 A version such as `1.0.0-rc.2` goes to npm's `next` tag, and others to `latest`. If the Git tag isn't the version in
 `package.json`, the job stops before it publishes.
+
+Don't publish a version by hand as well: npm accepts each version once, so the job would then fail.
