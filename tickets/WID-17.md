@@ -1,10 +1,11 @@
 ---
 id: WID-17
 title: WID-17 — Use Widger in the private repository with two knowledge bases
-status: available
+status: in-progress
 depends_on: [WID-13]
 order: 170
 tags: [adoption]
+assignee: Claude
 ---
 
 **Depends on:** WID-13.
@@ -25,3 +26,7 @@ In that repository, by pull request: settings for both knowledge bases, and `che
 ## Status
 
 _filed 2026-12-29._
+
+_2026-12-29: claimed by Claude._
+
+_2026-12-29: a pull request there has the settings and the CI step, which the owner approved. Left: the owner's merge._

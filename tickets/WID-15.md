@@ -1,10 +1,11 @@
 ---
 id: WID-15
 title: WID-15 — Use Widger in Gemini Wiki, and delete its Python link checker
-status: available
+status: in-progress
 depends_on: [WID-13]
 order: 150
 tags: [adoption]
+assignee: Claude
 ---
 
 **Depends on:** WID-13.
@@ -26,3 +27,9 @@ In the `gemini-wiki` repository, by pull request: a root `index.md` with `okf_ve
 ## Status
 
 _filed 2026-12-29._
+
+_2026-12-29: claimed by Claude._
+
+_2026-12-29: [gemini-wiki #4](https://github.com/neumark/gemini-wiki/pull/4) has the settings, `wiki/index.md` and a new workflow,
+which the owner approved, and deletes the Python checker. The repository is a template without articles, so the move test
+ran on a copy with the example from its skill and a second article. Left: the owner's merge._

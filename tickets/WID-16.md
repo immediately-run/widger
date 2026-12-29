@@ -1,10 +1,11 @@
 ---
 id: WID-16
 title: WID-16 — Use Widger in Vitrina
-status: available
+status: in-progress
 depends_on: [WID-13]
 order: 160
 tags: [adoption]
+assignee: Claude
 ---
 
 **Depends on:** WID-13.
@@ -25,3 +26,9 @@ In the `vitrina` repository, by pull request: settings with `idKey` set to `x-vi
 ## Status
 
 _filed 2026-12-29._
+
+_2026-12-29: claimed by Claude._
+
+_2026-12-29: [vitrina #8](https://github.com/neumark/vitrina/pull/8) has the settings and a new workflow, which the owner approved.
+`link-broken` is off for the demo library, whose `resource` names a file of the media library. The move test passes on all
+3 pages. Left: the owner's merge._
