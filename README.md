@@ -4,6 +4,8 @@
 
 **Keep knowledge bases in Git, and reorganize them without breaking links.**
 
+[Website](https://immediately-run.github.io/widger/) · [Set it up with a coding agent](docs/install.md)
+
 A knowledge base is a folder of Markdown pages in Google's
 [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format) (OKF) 0.3.
 Widger checks those pages, moves them, and corrects every link on the way. It adds what OKF leaves open:

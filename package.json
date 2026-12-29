@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Keep knowledge bases in Git: check and reorganize folders of Open Knowledge Format pages without breaking links.",
   "license": "Apache-2.0",
+  "homepage": "https://immediately-run.github.io/widger/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/immediately-run/widger.git"
@@ -35,6 +36,7 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "prepack": "npm run build",
+    "site": "node scripts/build-site.ts",
     "typecheck": "tsc -p tsconfig.library.json && tsc -p tsconfig.json",
     "test": "npm run typecheck && node --test \"test/*.test.ts\"",
     "test:live": "node test/live/grove.ts && node test/live/check-app.ts && node test/live/agent.ts"
