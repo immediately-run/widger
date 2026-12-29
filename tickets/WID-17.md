@@ -30,3 +30,5 @@ _filed 2026-12-29._
 _2026-12-29: claimed by Claude._
 
 _2026-12-29: a pull request there has the settings and the CI step, which the owner approved. Left: the owner's merge._
+
+_2026-12-29: the move test passes on all 48 pages._

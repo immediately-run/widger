@@ -33,3 +33,8 @@ passes on immediately.run: the files are the same as after `widger move`, and `c
 from npm the app doesn't start: immediately.run's package service rewrites private names (`#name`) with functions that the
 app doesn't have (`swcHelpers.classPrivateFieldLooseKey is not a function`). The build now writes them in an older form.
 Left: publish `1.0.0-rc.3`, and run `node test/live/check-app.ts`._
+
+_2026-12-29: with `1.0.0-rc.3` from npm, `node test/live/check-app.ts` passes: the same 19 findings as the command, and after a
+move the same 33 files, with nothing new from `check`. immediately.run loaded it through esm.sh, because its own package
+service can take days to get a new version. That service is where the older releases failed, and it hasn't been tried with
+this one._
