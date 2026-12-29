@@ -140,3 +140,6 @@ function plainText(node: Nodes): string {
   if (node.type === 'text' || node.type === 'inlineCode') return node.value;
   return 'children' in node ? node.children.map(plainText).join('') : '';
 }
+
+/** Text that Markdown and MDX show as it is. */
+export const escapeText = (text: string): string => text.replace(/\s+/g, ' ').replace(/[\\`*_[\]<>{}#]/g, '\\$&');

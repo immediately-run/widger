@@ -17,12 +17,12 @@ export function runMove(args: string[], folder: string): Output {
   const files = readFiles(root);
   const from = fromRoot(root, folder, typedFrom);
   const to = fromRoot(root, folder, typedTo.endsWith('/') ? typedTo + basename(from) : typedTo);
-  const { moves, changes, htmlLinks, brokenBefore, warnings } = move(files, from, to, { stub: values.stub === true, random: randomBytes });
+  const { moves, changes, htmlLinks, brokenBefore, findings } = move(files, from, to, { stub: values.stub === true, random: randomBytes });
 
   const notes = [
     ...htmlLinks.map(({ path, line, url }) => `${path}:${line}: correct the HTML link "${url}" by hand`),
     ...brokenBefore.map(({ path, line, url }) => `${path}:${line}: the link "${url}" was broken already`),
-    ...(warnings.length > 0 ? ['widger check now reports:', ...warnings.map(describeFinding)] : []),
+    ...(findings.length > 0 ? ['widger check now reports:', ...findings.map(describeFinding)] : []),
   ];
   const stderr = notes.length > 0 ? { stderr: notes.join('\n') } : {};
   if (values['dry-run']) {
@@ -32,7 +32,7 @@ export function runMove(args: string[], folder: string): Output {
     const parts = changes.map((change) => describeChange(stubbed.has(change.path) ? undefined : texts.get(oldPaths.get(change.path) ?? change.path), change));
     return { code: 0, stdout: [...moves.map((entry) => `${entry.from} -> ${entry.to}`), ...parts].join('\n'), ...stderr };
   }
-  writeChanges(root, files, changes, moves);
+  writeChanges(root, files, { changes, moves });
   const corrected = changes.filter((change) => !moves.some((entry) => entry.from === change.path)).length;
   return { code: 0, stdout: `${from} -> ${to}: moved ${count(moves.length, 'file')}, corrected links in ${count(corrected, 'file')}`, ...stderr };
 }

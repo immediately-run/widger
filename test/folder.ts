@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after } from 'node:test';
+import { needsText, readSettings } from '../src/index.ts';
+import type { FileInput } from '../src/index.ts';
 
 const folders: string[] = [];
 after(() => folders.forEach((folder) => rmSync(folder, { recursive: true, force: true })));
@@ -17,4 +19,14 @@ export function folder(texts: Record<string, string>, { git = true } = {}): stri
     writeFileSync(join(root, path), text);
   }
   return root;
+}
+
+/** Google's sample knowledge bases. */
+export function google(): FileInput[] {
+  const root = new URL('google-bundles/', import.meta.url).pathname;
+  const settings = readSettings(undefined);
+  return readdirSync(root, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry): FileInput => {
+    const path = `${entry.parentPath}/${entry.name}`.slice(root.length).replace(/^\//, '');
+    return needsText(path, settings) ? { path, text: readFileSync(root + path, 'utf8') } : { path };
+  });
 }

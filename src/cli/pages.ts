@@ -45,7 +45,7 @@ export function runNew(args: string[], folder: string): Output {
   const page = { path: fromRoot(root, folder, path), type: values.type, title: values.title, fields: readFields(values.field ?? []) };
   const change = newPage(files, page, { random: randomBytes });
   if (values['dry-run']) return { code: 0, stdout: describeChange(undefined, change) };
-  writeChanges(root, files, [change]);
+  writeChanges(root, files, { changes: [change] });
   const base = baseOf(readRepository(files), change.path)!;
   const advice = base.settings.index === 'generated' ? 'Run widger index to list it.' : `Link to it from an index.md in ${base.path || 'the repository'}.`;
   return { code: 0, stdout: `${change.path}: written. ${advice}` };
@@ -62,7 +62,7 @@ export function runSet(args: string[], folder: string): Output {
   const change = setFields(files, pagePath, { ...readFields(fields), ...Object.fromEntries(unset.map((name) => [name, undefined])) });
   if (!change) return { code: 0, stdout: `${pagePath}: nothing to change` };
   if (values['dry-run']) return { code: 0, stdout: describeChange(files.find((file) => file.path === pagePath)?.text ?? undefined, change) };
-  writeChanges(root, files, [change]);
+  writeChanges(root, files, { changes: [change] });
   // The change is made as asked. Say so when it breaks a rule, such as the schema of the page's type.
   const caused = causedBy(check(files), check(withChanges(files, [change])));
   return { code: 0, stdout: `${pagePath}: changed`, ...(caused.length > 0 ? { stderr: ['widger check now reports:', ...caused.map(describeFinding)].join('\n') } : {}) };

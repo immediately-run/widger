@@ -2,6 +2,7 @@
 import { EditError } from '../fields.ts';
 import { SettingsError } from '../settings.ts';
 import { runCheck } from './check.ts';
+import { runIndex } from './indexes.ts';
 import { runMove } from './move.ts';
 import { runList, runNew, runSet } from './pages.ts';
 import { HELP, UsageError } from './usage.ts';
@@ -30,6 +31,7 @@ const COMMANDS: Record<string, (args: string[], folder: string) => Output> = {
   new: runNew,
   set: runSet,
   move: runMove,
+  index: runIndex,
 };
 
 function isParseArgsError(error: unknown): error is Error {

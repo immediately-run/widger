@@ -33,12 +33,9 @@ test('that check finds a rule with no examples, no passing one or no reported on
   }), ['a', 'b', 'c']);
 });
 
-/** The rules in SPEC.md that later tickets build. */
-const NOT_BUILT = new Set(['index-stale']);
-
 test('the rules and their severities are those in SPEC.md', () => {
   const spec = readFileSync(new URL('../SPEC.md', import.meta.url), 'utf8');
   const table = [...spec.matchAll(/^ *\| `([a-z-]+)` \| (error|warning) \|/gm)].map(([, name, severity]) => `${name} ${severity}`);
   assert.equal(table.length, 20);
-  assert.deepEqual(RULES.map(({ name, severity }) => `${name} ${severity}`).sort(), table.filter((row) => !NOT_BUILT.has(row.split(' ')[0]!)).sort());
+  assert.deepEqual(RULES.map(({ name, severity }) => `${name} ${severity}`).sort(), table.sort());
 });

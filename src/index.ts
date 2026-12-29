@@ -8,6 +8,8 @@ export { fix } from './fix.ts';
 export type { FixOptions } from './fix.ts';
 export { newId, pageIds } from './ids.ts';
 export type { PageId, RandomBytes } from './ids.ts';
+export { generateIndexes } from './indexes.ts';
+export type { IndexResult } from './indexes.ts';
 export { afterMove, move } from './move.ts';
 export type { MoveOptions, MoveResult } from './move.ts';
 export { listPages, newPage, setFields } from './pages.ts';

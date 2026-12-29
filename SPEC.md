@@ -156,7 +156,10 @@ A knowledge base is useful with only Git and a text editor:
   structure of an `index.md`; `move` only corrects links in it. With `index: generated`, the tool
   owns the body of every `index.md` in that knowledge base: one per folder that holds pages,
   listing each page and subfolder with its description, in OKF's form, sorted by title. The root
-  file's frontmatter is kept.
+  file's frontmatter is kept. A page's description comes from its frontmatter, with its `status`
+  in front unless that is `stable`. A folder has no place of its own for a description, so the
+  text that somebody wrote after its entry is kept. An `index.md` in a folder without
+  pages stays as it is, and is deleted when nothing else is in the folder.
 
 ## 7. Checks
 

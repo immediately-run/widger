@@ -1,6 +1,6 @@
 // Reads a repository's files from disk ([WID-3](../../tickets/WID-3.md)).
 import { execFileSync } from 'node:child_process';
-import { accessSync, constants, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, writeFileSync } from 'node:fs';
+import { accessSync, constants, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import type { Change, FileInput } from '../files.ts';
 import { pageIds } from '../ids.ts';
@@ -52,15 +52,22 @@ export function readFiles(root: string): FileInput[] {
   });
 }
 
+export interface DiskChanges {
+  /** The files to write, by the paths they have after the moves. */
+  changes: readonly Change[];
+  moves?: readonly { from: string; to: string }[];
+  removed?: readonly string[];
+}
+
 /** Write changes to disk. Checks them all first, and writes none if one can't be written. */
-export function writeChanges(root: string, before: readonly FileInput[], changes: readonly Change[], moves: readonly { from: string; to: string }[] = []): void {
+export function writeChanges(root: string, before: readonly FileInput[], { changes, moves = [], removed = [] }: DiskChanges): void {
   const texts = new Map(before.map(({ path, text }) => [path, text]));
   const oldPaths = new Map(moves.map(({ from, to }) => [to, from]));
   for (const { from, to } of moves) {
     if (!lstatSync(join(root, from), { throwIfNoEntry: false })) throw new UsageError(`${from} is gone. Nothing was changed`);
     checkNewPath(root, to, from);
   }
-  for (const change of changes) {
+  for (const change of [...changes, ...removed.map((path) => ({ path }))]) {
     // A stub is written where a file is moved away, so it replaces nothing.
     if (moves.some(({ from }) => from === change.path)) continue;
     const path = oldPaths.get(change.path) ?? change.path;
@@ -82,6 +89,8 @@ export function writeChanges(root: string, before: readonly FileInput[], changes
     mkdirSync(dirname(join(root, to)), { recursive: true });
     renameSync(join(root, from), join(root, to));
   }
+  for (const path of removed) unlinkSync(join(root, path));
+  for (const path of removed) removeEmptyFolders(root, dirname(path));
   for (const { from } of moves) removeEmptyFolders(root, dirname(from));
   for (const { path, text } of changes) {
     mkdirSync(dirname(join(root, path)), { recursive: true });

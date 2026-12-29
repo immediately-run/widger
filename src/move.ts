@@ -10,7 +10,7 @@ import { idsOf, newId, readId, withId } from './ids.ts';
 import type { RandomBytes } from './ids.ts';
 import { baseOf, referencesOf, resolve, retarget } from './links.ts';
 import type { Reference } from './links.ts';
-import { contentOf, linesBefore, visit } from './markdown.ts';
+import { contentOf, escapeText, linesBefore, visit } from './markdown.ts';
 import { pageLinksOf, pageWithId, tagsOf } from './mdx.ts';
 import { exists, markdownAt, readMarkdown, readRepository } from './repository.ts';
 import type { KnowledgeBase, MarkdownFile, Page, Repository } from './repository.ts';
@@ -33,8 +33,8 @@ export interface MoveResult {
   htmlLinks: readonly { path: string; line: number; url: string }[];
   /** Links in the moved pages that were broken already. They stay as they were. */
   brokenBefore: readonly { path: string; line: number; url: string }[];
-  /** Warnings that `check` gives after the move and didn't give before, such as `page-unlisted`. */
-  warnings: readonly Finding[];
+  /** What `check` reports after the move and didn't before, such as `page-unlisted`. */
+  findings: readonly Finding[];
 }
 
 /** Work out a move. Throws an `EditError`, and changes nothing, when it can't be done completely. */
@@ -89,7 +89,7 @@ export function move(files: Iterable<FileInput>, from: string, to: string, optio
 
   if (options.stub) changes.push(...stubs(repository, moves, options.random));
   const edits = { moves, changes: changes.sort((a, b) => comparePaths(a.path, b.path)), htmlLinks, brokenBefore };
-  return { ...edits, warnings: confirmPages(repository, input, edits, options, after) };
+  return { ...edits, findings: confirmPages(repository, input, edits, options, after) };
 }
 
 /** The files as they are after a move. */
@@ -189,7 +189,7 @@ function confirmLinks(file: MarkdownFile, base: KnowledgeBase | undefined, befor
   if (wrong !== -1) throw new EditError(`The link "${before[wrong]!.url}" in ${file.path} is written in a way that Widger can't correct`);
 }
 
-/** After the move, every page has to be there with its ID, and `check` may not report a new error. Returns the new warnings. */
+/** After the move, every page has to be there with its ID, and `check` may not report a new error. Returns the new findings. */
 function confirmPages(before: Repository, input: readonly FileInput[], result: Pick<MoveResult, 'moves' | 'changes'>, { settings, stub }: MoveOptions, after: (path: string) => string): Finding[] {
   const files = afterMove(input, result);
   const now = readRepository(files, settings);
@@ -202,7 +202,7 @@ function confirmPages(before: Repository, input: readonly FileInput[], result: P
   }
   const options = settings ? { settings } : {};
   const caused = causedByMove(check(input, options), check(files, options), after);
-  const errors = caused.filter((finding) => finding.severity === 'error');
+  const errors = caused.filter((finding) => finding.severity === 'error' && finding.rule !== 'index-stale');
   if (errors.length > 0) {
     throw new EditError([`${stub ? 'The move and its stubs' : 'The move'} would give new errors:`, ...errors.map(({ path, line, message }) => `  ${path}${line === undefined ? '' : `:${line}`}: ${message}`)].join('\n'));
   }
@@ -240,9 +240,6 @@ function stubs(repository: Repository, moves: MoveResult['moves'], random: Rando
     return [{ path: from, text }];
   });
 }
-
-/** Text that Markdown and MDX show as it is. */
-export const escapeText = (text: string): string => text.replace(/\s+/g, ' ').replace(/[\\`*_[\]<>{}#]/g, '\\$&');
 
 /** Links in HTML, such as `<a href>`, that lead somewhere now and won't after the move. */
 function brokenHtmlLinks(repository: Repository, file: MarkdownFile, root: string, newPath: string, newRoot: string, after: (path: string) => string): MoveResult['htmlLinks'] {

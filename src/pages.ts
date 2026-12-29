@@ -7,7 +7,7 @@ import type { FieldChanges, FrontmatterValue } from './fields.ts';
 import { idsOf, newId, readId, sameId, withId } from './ids.ts';
 import type { RandomBytes } from './ids.ts';
 import { baseOf } from './links.ts';
-import { escapeText } from './move.ts';
+import { escapeText } from './markdown.ts';
 import { readMarkdown, readRepository } from './repository.ts';
 import type { Page } from './repository.ts';
 import type { Settings } from './settings.ts';
@@ -81,7 +81,10 @@ export interface NewPageOptions {
   random: RandomBytes;
 }
 
-/** A new page with an ID. Throws an `EditError` when `check` would report an error for it. */
+/**
+ * A new page with an ID. Throws an `EditError` when `check` would report an error for it, other
+ * than an index that has to be generated again.
+ */
 export function newPage(files: Iterable<FileInput>, { path, type, title, fields = {} }: NewPage, { settings, random }: NewPageOptions): Change {
   const input = [...files];
   const repository = readRepository(input, settings);
@@ -104,7 +107,7 @@ export function newPage(files: Iterable<FileInput>, { path, type, title, fields 
     throw new EditError(`${path} would not be read as a page: the settings exclude it, a name in it starts with a dot, or its type is empty`);
   }
   const options = settings ? { settings } : {};
-  const errors = causedBy(check(input, options), check(result, options)).filter((finding) => finding.severity === 'error');
+  const errors = causedBy(check(input, options), check(result, options)).filter((finding) => finding.severity === 'error' && finding.rule !== 'index-stale');
   if (errors.length > 0) throw new EditError(errors.map((finding) => finding.message).join('\n'));
   return change;
 }

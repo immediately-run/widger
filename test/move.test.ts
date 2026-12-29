@@ -4,12 +4,12 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { run } from '../src/cli/run.ts';
-import { afterMove, check, EditError, listPages, move, needsText, readRepository, readSettings } from '../src/index.ts';
+import { afterMove, check, EditError, listPages, move, readRepository } from '../src/index.ts';
 import type { FileInput } from '../src/index.ts';
 import { exists, markdownAt } from '../src/repository.ts';
 import { baseOf, referencesOf } from '../src/links.ts';
 import { causedByMove } from '../src/move.ts';
-import { folder } from './folder.ts';
+import { folder, google } from './folder.ts';
 import { files, ROOT_INDEX, withFrontmatter } from './helpers.ts';
 
 const withId = (id: string, ...more: string[]): string => withFrontmatter('type: Note', `title: ${id}`, `x-widger-id: ${id}`, ...more);
@@ -49,21 +49,12 @@ function moveSafely(input: readonly FileInput[], from: string, to: string, warni
   const [before, now] = [check(input), check(result)];
   const caused = causedByMove(before, now, undo(to, from));
   assert.deepEqual(caused.map((finding) => finding.rule), warnings, `${from} -> ${to} gives no new findings`);
-  assert.deepEqual(edits.warnings, caused);
+  assert.deepEqual(edits.findings, caused);
   assert.deepEqual(linksOf(result, undo(from, to)), linksOf(input, (path) => path), `${from} -> ${to} keeps every link`);
   return result;
 }
 
-const google = (() => {
-  const root = new URL('google-bundles/', import.meta.url).pathname;
-  const settings = readSettings(undefined);
-  return readdirSync(root, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry): FileInput => {
-    const path = `${entry.parentPath}/${entry.name}`.slice(root.length).replace(/^\//, '');
-    return needsText(path, settings) ? { path, text: readFileSync(root + path, 'utf8') } : { path };
-  });
-})();
-
-for (const [name, input] of [['the sample', files(SAMPLE)], ["Google's bundles", google]] as const) {
+for (const [name, input] of [['the sample', files(SAMPLE)], ["Google's bundles", google()]] as const) {
   test(`moving every page of ${name} to another folder and back keeps every link`, () => {
     const pages = listPages(input);
     assert.ok(pages.length > 3);

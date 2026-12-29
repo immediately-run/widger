@@ -39,6 +39,8 @@ Commands:
                            TO is the new path; with / at the end, the folder to put it in
     --stub                 leave a deprecated page at the old path that points to the new one
     --dry-run              show the changes and write nothing
+  index                    rewrite the index files where the settings have "index": "generated"
+    --dry-run              show the changes and write nothing
 
 A NAME can reach into nested fields with dots. A VALUE is text, a number, true or false,
 or a list such as '[a, b]'.

@@ -19,7 +19,7 @@ export function runCheck(args: string[], folder: string): Output {
   const baseIds = values.against === undefined ? undefined : idsAtBase(root, values.against);
   const changes = values.fix ? fix(files, { random: randomBytes }) : [];
   if (changes.length > 0) {
-    writeChanges(root, files, changes);
+    writeChanges(root, files, { changes: changes });
     files = withChanges(files, changes);
   }
   const result = check(files, baseIds ? { baseIds } : {});
