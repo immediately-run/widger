@@ -3,6 +3,7 @@ import { EditError } from '../fields.ts';
 import { SettingsError } from '../settings.ts';
 import { runCheck } from './check.ts';
 import { runIndex } from './indexes.ts';
+import { runInit } from './init.ts';
 import { runMove } from './move.ts';
 import { runList, runNew, runSet } from './pages.ts';
 import { HELP, UsageError } from './usage.ts';
@@ -25,7 +26,8 @@ export function run(args: readonly string[], folder: string): Output {
   }
 }
 
-const COMMANDS: Record<string, (args: string[], folder: string) => Output> = {
+export const COMMANDS: Record<string, (args: string[], folder: string) => Output> = {
+  init: runInit,
   check: runCheck,
   list: runList,
   new: runNew,

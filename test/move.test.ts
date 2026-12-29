@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { run } from '../src/cli/run.ts';
@@ -9,7 +9,7 @@ import type { FileInput } from '../src/index.ts';
 import { exists, markdownAt } from '../src/repository.ts';
 import { baseOf, referencesOf } from '../src/links.ts';
 import { causedByMove } from '../src/move.ts';
-import { folder, google } from './folder.ts';
+import { folder, google, onDisk } from './folder.ts';
 import { files, ROOT_INDEX, withFrontmatter } from './helpers.ts';
 
 const withId = (id: string, ...more: string[]): string => withFrontmatter('type: Note', `title: ${id}`, `x-widger-id: ${id}`, ...more);
@@ -162,9 +162,6 @@ test('refuses a move that can not be completed', () => {
     assert.throws(() => move(files(more), from, to, { random: randomBytes }), (error) => error instanceof EditError && message.test(error.message), `${from} -> ${to}`);
   }
 });
-
-const onDisk = (root: string): Record<string, string> =>
-  Object.fromEntries(readdirSync(root, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && !entry.parentPath.includes('.git')).map((entry) => [join(entry.parentPath, entry.name).slice(root.length + 1), readFileSync(join(entry.parentPath, entry.name), 'utf8')]).sort(([a], [b]) => (a! < b! ? -1 : 1)));
 
 test('the command moves on disk, or writes nothing at all', () => {
   const texts = Object.fromEntries(Object.entries(SAMPLE).map(([path, text]) => [path, text ?? 'binary']));

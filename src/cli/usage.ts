@@ -20,6 +20,8 @@ Checks and edits the knowledge bases in a Git repository. Paths are relative to 
 current folder. No command commits, pushes or uses the network.
 
 Commands:
+  init FOLDER              make a folder a knowledge base, and add what agents need: a section
+                           in AGENTS.md and three skills
   check                    report what is wrong, in every knowledge base
     --against REF          also report page IDs that were there when this branch left REF
     --fix                  first add missing IDs and correct the paths in PageLinks

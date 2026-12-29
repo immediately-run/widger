@@ -20,6 +20,8 @@
   },
   "files": [
     "dist/",
+    "skills/",
+    "templates/",
     "SPEC.md"
   ],
   "sideEffects": false,

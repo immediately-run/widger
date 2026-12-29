@@ -30,3 +30,7 @@ export function google(): FileInput[] {
     return needsText(path, settings) ? { path, text: readFileSync(root + path, 'utf8') } : { path };
   });
 }
+
+/** Every file in a folder with its text, without Git's own. */
+export const onDisk = (root: string): Record<string, string> =>
+  Object.fromEntries(readdirSync(root, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && !/\/\.git(\/|$)/.test(entry.parentPath)).map((entry) => [join(entry.parentPath, entry.name).slice(root.length + 1), readFileSync(join(entry.parentPath, entry.name), 'utf8')]).sort(([a], [b]) => (a! < b! ? -1 : 1)));

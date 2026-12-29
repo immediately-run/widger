@@ -98,12 +98,14 @@ export function writeChanges(root: string, before: readonly FileInput[], { chang
   }
 }
 
+export const isIgnored = (root: string, path: string): boolean => tryGit(root, 'check-ignore', '--', path) !== undefined;
+
 function checkNewPath(root: string, path: string, from?: string): void {
   const [there, old] = [path, from].map((name) => (name === undefined ? undefined : lstatSync(join(root, name), { throwIfNoEntry: false })));
   // On a disk that ignores case, a.md is there already when A.md is renamed to it.
   const isSameFile = there !== undefined && there.ino === old?.ino && there.dev === old.dev;
   if (there && !isSameFile) throw new UsageError(`${path} exists already. Nothing was written`);
-  if (tryGit(root, 'check-ignore', '--', path) !== undefined) throw new UsageError(`${path} would be ignored by Git. Nothing was written`);
+  if (isIgnored(root, path)) throw new UsageError(`${path} would be ignored by Git. Nothing was written`);
 }
 
 /** Git doesn't keep empty folders, so a move takes them away too. */
