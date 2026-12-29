@@ -32,16 +32,16 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.library.json && tsc -p tsconfig.json",
     "test": "npm run typecheck && node --test \"test/*.test.ts\"",
-    "test:live": "node test/live/grove.ts"
+    "test:live": "node test/live/grove.ts && node test/live/check-app.ts"
   },
   "dependencies": {
-    "@immediately-run/mdx-plugins": "0.8.2",
-    "@okforest/okf": "0.22.3",
-    "@okforest/validate": "0.22.3",
-    "mdast-util-from-markdown": "2.1.0",
+    "@immediately-run/mdx-plugins": "0.8.1",
+    "@okforest/okf": "0.22.2",
+    "@okforest/validate": "0.22.2",
+    "mdast-util-from-markdown": "2.0.3",
     "mdast-util-gfm": "3.1.0",
     "mdast-util-mdx-expression": "2.0.1",
-    "mdast-util-mdx-jsx": "3.2.2",
+    "mdast-util-mdx-jsx": "3.2.1",
     "micromark-extension-gfm": "3.0.0",
     "micromark-extension-mdx-expression": "3.0.1",
     "micromark-extension-mdx-jsx": "3.0.2",

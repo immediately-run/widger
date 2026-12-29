@@ -148,3 +148,8 @@ test('--fix writes nothing when one page is not UTF-8', () => {
   assert.equal(readFileSync(join(root, 'a.md'), 'utf8'), page());
   assert.deepEqual(readFileSync(join(root, 'b.md')), bytes);
 });
+
+test("this repository's own example has no findings", () => {
+  const { code, stdout } = run(['check', '--strict'], new URL('..', import.meta.url).pathname);
+  assert.equal(code, 0, stdout);
+});

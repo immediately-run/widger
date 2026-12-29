@@ -18,7 +18,7 @@ interface Frame {
 export async function withPage(use: (page: Page) => Promise<void>): Promise<void> {
   const { chromium } = createRequire(import.meta.url)('playwright') as { chromium: { launch(options: object): Promise<{ newPage(): Promise<Page>; close(): Promise<void> }> } };
   const proxy = process.env['HTTPS_PROXY'] ? new URL(process.env['HTTPS_PROXY']) : undefined;
-  const browser = await chromium.launch(proxy ? { proxy: { server: proxy.origin, username: decodeURIComponent(proxy.username), password: decodeURIComponent(proxy.password) } } : {});
+  const browser = await chromium.launch(proxy ? { proxy: { server: proxy.origin, bypass: '127.0.0.1', username: decodeURIComponent(proxy.username), password: decodeURIComponent(proxy.password) } } : {});
   try {
     await use(await browser.newPage());
   } finally {
