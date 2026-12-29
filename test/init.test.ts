@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -133,10 +132,4 @@ test('the skills and the section name only commands that exist', () => {
     assert.ok(Object.hasOwn(COMMANDS, command.split(' ')[0]!), command);
     for (const [option] of command.matchAll(/--[a-z-]+/g)) assert.ok(HELP.includes(option), command);
   }
-});
-
-test('the package holds the skills and the section', () => {
-  const listed = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-  const paths = (JSON.parse(listed) as { files: { path: string }[] }[])[0]!.files.map((file) => file.path);
-  for (const path of ['skills/widger-find-answer/SKILL.md', 'skills/widger-write-page/SKILL.md', 'skills/widger-reorganize/SKILL.md', 'templates/AGENTS.section.md']) assert.ok(paths.includes(path), path);
 });

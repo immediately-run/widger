@@ -2,8 +2,7 @@
 import { isCollection, isMap, isScalar, LineCounter, parseDocument } from 'yaml';
 import type { Document } from 'yaml';
 import type { MarkdownFile } from './repository.ts';
-
-export type Keys = readonly (string | number)[];
+import type { Keys } from './values.ts';
 
 interface Block {
   document: Document;

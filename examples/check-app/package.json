@@ -6,7 +6,6 @@
   "description": "An immediately.run app that runs Widger's check on the knowledge bases in its own repository.",
   "dependencies": {
     "@immediately-run/sdk": "0.90.1",
-    "@immediately-run/widger": "github:immediately-run/widger#main",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   }

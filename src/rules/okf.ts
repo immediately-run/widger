@@ -1,9 +1,9 @@
 // The rules about OKF, page types and paths ([WID-3](../../tickets/WID-3.md)).
-import type { FrontmatterError } from '@immediately-run/mdx-plugins/frontmatter';
 import { comparePaths, textOf } from '../files.ts';
 import { allowKeys, OKF_FIELDS, parseOkfVersion, schemaFindings, schemaProblem } from '../okforest.ts';
 import type { Repository } from '../repository.ts';
 import { SettingsError } from '../settings.ts';
+import type { FrontmatterError } from '../values.ts';
 import { at } from './rule.ts';
 import type { Rule } from './rule.ts';
 

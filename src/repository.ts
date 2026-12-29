@@ -1,12 +1,12 @@
 // Finds the knowledge bases in a repository and reads their Markdown files
 // (SPEC.md R-WID-1 to R-WID-3, [WID-2](../tickets/WID-2.md)).
 import { parseFrontmatter } from '@immediately-run/mdx-plugins/frontmatter';
-import type { FrontmatterError, ParsedFrontmatter } from '@immediately-run/mdx-plugins/frontmatter';
 import { comparePaths, isInside, pathFrom, textOf, toFileMap } from './files.ts';
 import type { FileInput, FileMap } from './files.ts';
 import { globToRegExp } from './okforest.ts';
 import { readSettings, SettingsError, SETTINGS_PATH } from './settings.ts';
 import type { BaseSettings, Settings } from './settings.ts';
+import type { FrontmatterError, ParsedFrontmatter } from './values.ts';
 
 /** A Markdown file in a knowledge base. */
 export interface MarkdownFile {

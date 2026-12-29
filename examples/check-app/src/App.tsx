@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { check } from '@immediately-run/widger/src/index.ts';
-import type { CheckResult } from '@immediately-run/widger/src/index.ts';
+import { check } from '@immediately-run/widger';
+import type { CheckResult } from '@immediately-run/widger';
 import { readFiles } from './readRepository';
 
 export default function App() {

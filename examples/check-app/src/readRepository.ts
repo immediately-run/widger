@@ -1,7 +1,6 @@
 import fs from 'fs';
-// The source, because a commit has no `dist/`. An app that installs a release imports '@immediately-run/widger'.
-import { needsText, readSettings, SETTINGS_PATH } from '@immediately-run/widger/src/index.ts';
-import type { FileInput } from '@immediately-run/widger/src/index.ts';
+import { needsText, readSettings, SETTINGS_PATH } from '@immediately-run/widger';
+import type { FileInput } from '@immediately-run/widger';
 
 const ROOT = '/app';
 

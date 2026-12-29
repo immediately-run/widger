@@ -1,5 +1,5 @@
 {
-  // The library and the command, as they are published.
+  // The types of the library and the command. scripts/build.ts makes the JavaScript.
   "compilerOptions": {
     "target": "ES2023",
     "lib": ["ES2023"],
@@ -9,6 +9,7 @@
     "rootDir": "src",
     "outDir": "dist",
     "declaration": true,
+    "emitDeclarationOnly": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,

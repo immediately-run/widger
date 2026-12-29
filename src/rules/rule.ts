@@ -1,5 +1,5 @@
 // What a rule is ([WID-3](../../tickets/WID-3.md)).
-import type { Keys } from '../frontmatter.ts';
+import type { Keys } from '../values.ts';
 import type { PageId } from '../ids.ts';
 import type { KnowledgeBase, MarkdownFile, Repository } from '../repository.ts';
 import type { Severity } from '../settings.ts';

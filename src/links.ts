@@ -1,11 +1,11 @@
 // Where links and path fields lead (SPEC.md R-WID-10 and R-WID-12, [WID-5](../tickets/WID-5.md)).
 import { isInside, pathFrom } from './files.ts';
 import { lineOfKey } from './frontmatter.ts';
-import type { Keys } from './frontmatter.ts';
 import { contentOf } from './markdown.ts';
 import type { Link } from './markdown.ts';
 import { pathFieldValues } from './pathFields.ts';
 import type { KnowledgeBase, MarkdownFile, Repository } from './repository.ts';
+import type { Keys } from './values.ts';
 
 export type Target =
   /** A URL, or a description where OKF allows one. */

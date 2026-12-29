@@ -3,7 +3,7 @@
 // own command, so it needs `immediately.run` (@immediately-run/cli) on the PATH.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from '../../src/cli/run.ts';
@@ -14,9 +14,10 @@ const folder = mkdtempSync(join(tmpdir(), 'widger-check-app-'));
 const git = (...args: string[]): string => execFileSync('git', args, { cwd: folder, encoding: 'utf8' });
 
 cpSync(`${root}examples/check-app`, folder, { recursive: true });
-const manifest = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'));
-manifest.dependencies['@immediately-run/widger'] = `github:immediately-run/widger#${commit}`;
-writeFileSync(join(folder, 'package.json'), JSON.stringify(manifest, null, 2));
+// The package as it would be installed, built from that commit.
+execFileSync('git', ['diff', '--quiet', commit, '--', 'src', 'scripts', 'package.json', 'package-lock.json'], { cwd: root, stdio: 'inherit' });
+execFileSync('npm', ['run', '--silent', 'build'], { cwd: root, stdio: 'inherit' });
+for (const name of ['package.json', 'dist']) cpSync(`${root}${name}`, join(folder, 'node_modules/@immediately-run/widger', name), { recursive: true });
 cpSync(`${root}test/google-bundles/acme_retail`, join(folder, 'acme'), { recursive: true });
 cpSync(`${root}examples/gardening`, join(folder, 'gardening'), { recursive: true });
 // Something for most kinds of rules to find.
