@@ -3,9 +3,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { check } from '../check.ts';
-import { changeFields } from '../fields.ts';
+import { changeFields, renderValue } from '../fields.ts';
 import { withChanges } from '../files.ts';
 import type { Change, FileInput } from '../files.ts';
+import { escapeText } from '../markdown.ts';
 import { readMarkdown, readRepository } from '../repository.ts';
 import { readSettings, SETTINGS_PATH, SPEC_VERSION } from '../settings.ts';
 import { findRoot, fromRoot, isIgnored, readFiles, writeChanges } from './git.ts';
@@ -19,9 +20,9 @@ const SECTION_START = '<!-- widger:start -->';
 const SECTION_END = '<!-- widger:end -->';
 
 export function runInit(args: string[], folder: string): Output {
-  const { positionals } = parseArgs({ args, allowPositionals: true, options: {} });
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { grove: { type: 'boolean' } } });
   const [typed, ...more] = positionals;
-  if (typed === undefined || more.length > 0) throw new UsageError('Usage: widger init FOLDER');
+  if (typed === undefined || more.length > 0) throw new UsageError('Usage: widger init FOLDER [--grove]');
   const root = findRoot(folder);
   const files = readFiles(root);
   const path = fromRoot(root, folder, typed);
@@ -34,6 +35,7 @@ export function runInit(args: string[], folder: string): Output {
   if (!readRepository(planned.values()).bases.some((base) => base.path === path)) {
     throw new UsageError(`${path} can't be a knowledge base: the settings exclude it, or a name in it starts with a dot. Nothing was written`);
   }
+  if (values.grove) add(groveFiles(planned, path));
   add(agentsSection(planned, notes));
   add(skillFiles(root, planned, notes));
 
@@ -78,6 +80,24 @@ function rootIndex(files: Files, folder: string, name: string): Change[] {
   const title = words.charAt(0).toUpperCase() + words.slice(1);
   const index = changeFields(readMarkdown(path, `---\nokf_version: "0.3"\n---\n\n# Contents\n\nLink to each page here, with a few words on what it answers.\n`), { title });
   return [{ path, text: index }];
+}
+
+/**
+ * What Grove needs to open the folder as a wiki: a marker that names the viewer, and a home page
+ * ([WID-11](../../tickets/WID-11.md)). The pages stay as they are, `.md` ones too.
+ */
+function groveFiles(files: Files, folder: string): Change[] {
+  const [marker, home, index] = ['immediately.run.json', 'home.mdx', 'index.md'].map((name) => (folder === '' ? name : `${folder}/${name}`)) as [string, string, string];
+  const { title, description } = readMarkdown(index, files.get(index)!.text!).frontmatter;
+  const name = typeof title === 'string' ? title : 'Knowledge base';
+  // Safe mode shows the content of pages, and runs no code from them.
+  const fields = { title: name, ...(typeof description === 'string' ? { description } : {}), render: 'safe' };
+  const lines = Object.entries(fields).map(([key, value]) => `${key}: ${renderValue(value)}`);
+  const text = `---\n${lines.join('\n')}\n---\n\n${typeof description === 'string' ? `${escapeText(description).trim()}\n\n` : ''}Start at the [contents](index.md).\n`;
+  return [
+    { path: marker, text: `${JSON.stringify({ opensWith: { task: 'open-wiki', version: '1.0' }, kind: 'wiki' }, null, 2)}\n` },
+    { path: home, text },
+  ].filter((change) => !files.has(change.path));
 }
 
 /** The section in `AGENTS.md`. It is written again when the knowledge bases change, and only between its markers. */

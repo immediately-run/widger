@@ -80,6 +80,25 @@ test('works with links between instruction files, ignored folders and changed sk
   assert.equal(errorsOf(root), 0);
 });
 
+test('--grove adds a marker and a home page, and changes no existing file', () => {
+  const before = { 'kb/index.md': withFrontmatter('okf_version: "0.3"', 'title: "Ours: all"', 'description: What <we> know'), 'kb/a.md': withFrontmatter('type: Note', 'x-widger-id: a1') };
+  const root = folder(before);
+  const plain = initTwice(root, 'kb');
+  assert.equal(run(['init', 'kb', '--grove'], root).code, 0);
+  const files = onDisk(root);
+  const added = Object.keys(files).filter((path) => !Object.hasOwn(plain, path));
+  assert.deepEqual(added, ['kb/home.mdx', 'kb/immediately.run.json']);
+  for (const [path, text] of Object.entries(plain)) assert.equal(files[path], text);
+  assert.deepEqual(JSON.parse(files['kb/immediately.run.json']!), { opensWith: { task: 'open-wiki', version: '1.0' }, kind: 'wiki' });
+  assert.equal(files['kb/home.mdx'], '---\ntitle: "Ours: all"\ndescription: What <we> know\nrender: safe\n---\n\nWhat \\<we\\> know\n\nStart at the [contents](index.md).\n');
+  assert.equal(errorsOf(root), 0);
+  assert.match(run(['init', 'kb', '--grove'], root).stdout!, /^Nothing to change/);
+
+  const own = folder({ 'home.mdx': 'Ours\n', 'immediately.run.json': '{}\n' });
+  assert.equal(run(['init', '.', '--grove'], own).code, 0);
+  assert.deepEqual([onDisk(own)['home.mdx'], onDisk(own)['immediately.run.json']], ['Ours\n', '{}\n']);
+});
+
 test('writes nothing when it can not finish', () => {
   for (const [path, files] of [
     ['kb', { '.widger/config.json': '{"bases":[{"path":"other"}]}', 'other/index.md': ROOT_INDEX }],
