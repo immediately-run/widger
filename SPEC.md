@@ -1,6 +1,6 @@
 # The Widger format — knowledge bases in Git, on top of OKF
 
-**Version:** 1.0 draft · **Extends:** [Open Knowledge Format 0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) · **Updated:** 2026-12-29
+**Version:** 1.0 ([history](SPEC_HISTORY.md)) · **Extends:** [Open Knowledge Format 0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) · **Updated:** 2026-12-29
 
 This page describes how to keep knowledge bases as files in a Git repository. The format is the **Open
 Knowledge Format (OKF) 0.3**, with a few additions. OKF defines the pages, their frontmatter, the links and

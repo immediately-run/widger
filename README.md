@@ -13,18 +13,18 @@ It is a format and a command, not a wiki or a service. The format is a small ext
 [a specification of its own](SPEC.md), so the pages stay useful with only Git and a text editor, and other tools can
 read them. Widger does for knowledge bases what [Dibber](https://github.com/immediately-run/dibber) does for tickets.
 
-> 1.0 isn't out yet. Release candidates are published to npm as `@immediately-run/widger@next`. You can also run it
-> from a clone: `npm ci`, then `node <clone>/src/cli/main.ts` in place of `widger`.
-
 ## Start
 
 In a Git repository, with Node.js 22.18 or later:
 
 ```sh
+npm install --global @immediately-run/widger
 widger init docs/kb
 widger new docs/kb/lessons/water-in-the-morning.md --type Lesson --title "Water in the morning"
 widger check
 ```
+
+Without installing it, write `npx -y @immediately-run/widger` in place of `widger`.
 
 `init` also adds a short section to `AGENTS.md` and three skills, so that coding agents know how to use the pages.
 [`examples/gardening`](examples/gardening/index.md) is a small knowledge base to look at.

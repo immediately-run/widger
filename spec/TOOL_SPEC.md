@@ -75,7 +75,7 @@ follows in the `spec` setting that `init` writes.
 
 ## 2. Commands
 
-- **R-WID-21 (the commands).** Seven, and no more in 1.0:
+- **R-WID-21 (the commands).** Seven:
 
   | Command | Does |
   |---|---|
@@ -134,37 +134,6 @@ follows in the `spec` setting that `init` writes.
 | Rules written as code | JSON Schema covers types; new general rules belong in Widger |
 
 What the format leaves out, such as links between repositories, is [listed there](../SPEC.md#not-in-the-format).
-
-## Definition of done for 1.0
-
-*Accepted by the owner on 2026-12-29. This section leaves the page when 1.0 ships.*
-
-1. **Real use.** `check` runs in CI on the five knowledge bases Widger is built for, with no
-   errors, and with settings only: [Baton](https://github.com/immediately-run/baton)'s,
-   [Gemini Wiki](https://github.com/neumark/gemini-wiki),
-   [Vitrina](https://github.com/neumark/vitrina)'s, and two that share a private repository. No
-   repository has code of its own for this.
-2. **OKF.** Google's sample bundles pass with no errors.
-3. **Moves.** For every page in those knowledge bases, a test moves it to another folder and back.
-   After each move `check` reports nothing new, and every link leads to the same page as before.
-4. **IDs.** An ID still finds its page after a move, a rename and a change to `.mdx`. In CI, a
-   branch that drops or copies an ID fails.
-5. **Moves without the tool.** After a plain `git mv`, `check --fix` repairs every `PageLink` to
-   that page.
-6. **Small edits.** `set` changes only the lines of the fields it was given.
-7. **No tool.** An agent with only the repository and `AGENTS.md` can find an answer, add a page
-   and mark one as replaced, and `check` then reports no errors.
-8. **In the browser.** An immediately.run app checks a knowledge base and moves a page with the
-   published library.
-9. **Grove.** After `init --grove`, a knowledge base of `.md` pages opens in Grove with no page
-   changed.
-10. **Something is deleted.** Gemini Wiki's Python link checker is gone, replaced by `check`.
-11. **Every check is tested.** Each rule in [Checks](#1-checks) has at least one example that
-    passes and one that it reports. The knowledge bases in point 1 are meant to pass, so they
-    can't show that a rule works.
-
-Not needed for 1.0: Vitrina's upload code using the library, and a viewer that shows `PageLink`.
-Until Grove can load one from a component library, a `PageLink` shows as an ordinary link.
 
 ## Building it
 
