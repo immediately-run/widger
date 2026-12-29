@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/immediately-run/widger/main/icon.webp" alt="Widger's icon: the face of an owl in blue and teal" width="128">
+
 # Widger
 
 **Keep knowledge bases in Git, and reorganize them without breaking links.**
