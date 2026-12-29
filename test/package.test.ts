@@ -31,6 +31,12 @@ test('its command works, with the skills', () => {
   assert.match(node([widger, 'check', '--strict']), /^0 errors and 0 warnings/);
 });
 
+test('its library has no private names, which immediately.run rewrites with a package that is not there', () => {
+  const files = readdirSync(join(installed, 'dist')).filter((name) => name.endsWith('.js'));
+  assert.ok(files.length > 1);
+  for (const name of files) assert.doesNotMatch(readFileSync(join(installed, 'dist', name), 'utf8'), /\bthis\.#|#\w+ in /, name);
+});
+
 test('its library works, and so do its types', () => {
   writeFileSync(join(folder, 'package.json'), '{"type":"module"}');
   writeFileSync(join(folder, 'use.ts'), "import { check, listPages, readRepository } from '@immediately-run/widger';\nimport type { FrontmatterValue } from '@immediately-run/widger';\nconst files = [{ path: 'index.md', text: '---\\nokf_version: \"0.3\"\\n---\\n' }];\nconst value: FrontmatterValue | undefined = readRepository(files).bases[0]?.markdown[0]?.frontmatter['okf_version'];\nconsole.log(check(files).errors, listPages(files).length, value);\n");

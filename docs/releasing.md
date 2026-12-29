@@ -17,8 +17,10 @@ Publishing a GitHub Release publishes `@immediately-run/widger` to npm. The `pub
 
 ## Each release
 
-1. In a pull request: `npm version <version> --no-git-tag-version`. Merge it.
-2. On GitHub, *Releases* → *Draft a new release*. Make the tag `v<version>` on `main`, write the notes and publish.
+1. Run `node test/live/check-app.ts build`. It tries this checkout's build in an app on immediately.run, which needs a
+   browser, the network and `immediately.run` (`@immediately-run/cli`) on the `PATH`.
+2. In a pull request: `npm version <version> --no-git-tag-version`. Merge it.
+3. On GitHub, *Releases* → *Draft a new release*. Make the tag `v<version>` on `main`, write the notes and publish.
 
 A version such as `1.0.0-rc.2` goes to npm's `next` tag, and others to `latest`. If the Git tag isn't the version in
 `package.json`, the job stops before it publishes.
