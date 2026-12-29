@@ -41,3 +41,6 @@ service can take days to get a new version. That service is where the older rele
 this one._
 
 _2026-12-29: done._
+
+_2026-12-29: it also passes with Widger as a Git dependency, at a commit that contained the built files. `main` has none, so
+`github:immediately-run/widger#main` does not work._
