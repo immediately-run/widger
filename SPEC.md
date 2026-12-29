@@ -254,7 +254,7 @@ A knowledge base is useful with only Git and a text editor:
 
 ## Definition of done for 1.0
 
-*This section leaves the page when 1.0 ships.*
+*Accepted by the owner on 2026-12-29. This section leaves the page when 1.0 ships.*
 
 1. **Real use.** `check` runs in CI on the five knowledge bases Widger is built for, with no
    errors, and with settings only: [Baton](https://github.com/immediately-run/baton)'s,
@@ -276,6 +276,9 @@ A knowledge base is useful with only Git and a text editor:
 9. **Grove.** After `init --grove`, a knowledge base of `.md` pages opens in Grove with no page
    changed.
 10. **Something is deleted.** Gemini Wiki's Python link checker is gone, replaced by `check`.
+11. **Every check is tested.** Each rule in [Checks](#7-checks) has at least one example that
+    passes and one that it reports. The knowledge bases in point 1 are meant to pass, so they
+    can't show that a rule works.
 
 Not needed for 1.0: Vitrina's upload code using the library, and a viewer that shows `PageLink`.
 Until Grove can load one from a component library, a `PageLink` shows as an ordinary link.
