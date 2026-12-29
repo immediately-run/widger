@@ -1,14 +1,15 @@
 {
-  // The library alone. `types` and `lib` leave out Node and the DOM, so using either is a type error.
+  // The types of the library and the command. scripts/build.ts makes the JavaScript.
   "compilerOptions": {
     "target": "ES2023",
     "lib": ["ES2023"],
-    "types": [],
+    "types": ["node"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "rootDir": "src",
     "outDir": "dist",
     "declaration": true,
+    "emitDeclarationOnly": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,

@@ -1,10 +1,12 @@
 ---
 id: WID-3
 title: WID-3 — Add the check command, with the OKF and type rules
-status: available
+status: done
 depends_on: [WID-2]
 order: 30
 tags: [check]
+assignee: Claude
+updated: 2026-12-29
 ---
 
 **Depends on:** WID-2.
@@ -19,11 +21,15 @@ The other rules plug into this one, and it is the first part that is useful alon
 
 ### Exit criteria
 
-- [ ] `npm test` fails when a rule has no passing example or no failing one
-- [ ] `npm test`: each new rule has an example that passes and one that it reports
-- [ ] `npm test`: Google's sample bundles, at a pinned commit, give no errors
-- [ ] `npm test`: exit codes are 0, 1 and 2 as R-WID-20 says
+- [x] `npm test` fails when a rule has no passing example or no failing one
+- [x] `npm test`: each new rule has an example that passes and one that it reports
+- [x] `npm test`: Google's sample bundles, at a pinned commit, give no errors
+- [x] `npm test`: exit codes are 0, 1 and 2 as R-WID-20 says
 
 ## Status
 
 _filed 2026-12-29._
+
+_2026-12-29: claimed by Claude._
+
+_2026-12-29: done._

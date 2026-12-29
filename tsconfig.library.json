@@ -1,0 +1,9 @@
+{
+  // The library alone, checked without Node's types and the DOM's, so using either is a type error.
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": []
+  },
+  "exclude": ["src/cli"]
+}

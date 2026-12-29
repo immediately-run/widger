@@ -1,5 +1,5 @@
 // Frontmatter fields that hold paths (SPEC.md R-WID-12, [WID-2](../tickets/WID-2.md)).
-import type { FrontmatterValue, ParsedFrontmatter } from '@immediately-run/mdx-plugins/frontmatter';
+import type { FrontmatterValue, ParsedFrontmatter } from './values.ts';
 
 /** OKF's own path fields (OKF 0.3 §6.2). */
 export const OKF_PATH_FIELDS: readonly string[] = [

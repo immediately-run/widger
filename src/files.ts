@@ -1,17 +1,52 @@
 // The files a caller hands in, and the paths they go by ([WID-2](../tickets/WID-2.md)).
 
-/** One file of the repository. Leave `text` out for a file that isn't text, such as an image. */
+/** One file of the repository. */
 export interface FileInput {
   /** The path from the repository root, with `/` between folders. */
   path: string;
-  text?: string;
+  /**
+   * The text of a file that `needsText` asks for. Leave it out for any other file, which only has
+   * to exist. `null` is for a symbolic link: it exists, and is never read as a page.
+   */
+  text?: string | null;
 }
 
-/** Every file of the repository by its path. The value is undefined for a file that isn't text. */
-export type FileMap = ReadonlyMap<string, string | undefined>;
+/** Every file of the repository by its path, with its text as in `FileInput`. */
+export type FileMap = ReadonlyMap<string, string | null | undefined>;
+
+/** A file to write, whole. */
+export interface Change {
+  path: string;
+  text: string;
+}
+
+/** New text for a part of a file. */
+export interface Edit {
+  start: number;
+  end: number;
+  text: string;
+}
+
+/** The text after some edits, which must not overlap. */
+export function applyEdits(text: string, edits: readonly Edit[]): string {
+  let result = '';
+  let at = 0;
+  for (const edit of [...edits].sort((a, b) => a.start - b.start)) {
+    if (edit.start < at) throw new Error('Two edits change the same text');
+    result += text.slice(at, edit.start) + edit.text;
+    at = edit.end;
+  }
+  return result + text.slice(at);
+}
+
+/** The files as they are after some changes. */
+export function withChanges(files: Iterable<FileInput>, changes: readonly Change[]): FileInput[] {
+  const changed = new Map(changes.map((change) => [change.path, change]));
+  return [...files].map((file) => changed.get(file.path) ?? file);
+}
 
 export function toFileMap(files: Iterable<FileInput>): FileMap {
-  const map = new Map<string, string | undefined>();
+  const map = new Map<string, string | null | undefined>();
   for (const { path, text } of files) {
     if (normalizePath(path) !== path || path === '') {
       throw new Error(`"${path}" is not a path from the repository root, such as "docs/index.md"`);
@@ -25,7 +60,7 @@ export function toFileMap(files: Iterable<FileInput>): FileMap {
 /** The text of a file that has to be text. */
 export function textOf(files: FileMap, path: string): string {
   const text = files.get(path);
-  if (text === undefined) throw new Error(`"${path}" was passed in without its text`);
+  if (typeof text !== 'string') throw new Error(`"${path}" was passed in without its text`);
   return text;
 }
 

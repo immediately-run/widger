@@ -24,3 +24,9 @@ The package `@immediately-run/widger`, published from a GitHub Release in the wa
 ## Status
 
 _filed 2026-12-29._
+
+_2026-12-29: prepared. The package builds to files that need no other package, `test/package.test.ts` installs the
+packed file in an empty folder and uses its command, library and types, and there is a README._
+
+_2026-12-29: with the owner's approval, `ci.yml` got the job that publishes. The version is `1.0.0-rc.1`. Left for the
+owner: the steps under "Once, by the owner" in [docs/releasing.md](../docs/releasing.md)._

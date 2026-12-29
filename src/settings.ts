@@ -7,6 +7,9 @@ export const SETTINGS_PATH = '.widger/config.json';
 /** The version of SPEC.md that this library follows. */
 export const SPEC_VERSION = '1.0';
 
+/** Versions with the same major number can be read (R-WID-26). */
+const SPEC_VERSIONS = /^1\.\d+$/;
+
 export type Severity = 'error' | 'warning' | 'off';
 
 /** The settings that a knowledge base can have for itself. All paths start at the repository root. */
@@ -29,6 +32,12 @@ export interface Settings extends BaseSettings {
   idKey: string;
   /** The knowledge bases, each with its full settings. Undefined when they are to be discovered. */
   bases: readonly (BaseSettings & { path: string })[] | undefined;
+}
+
+/** Whether `check` has to read a file's text, or only has to know that the file exists. */
+export function needsText(path: string, settings: Settings): boolean {
+  if (/\.mdx?$/.test(path) || path === SETTINGS_PATH || /(^|\/)immediately\.run\.json$/.test(path) || path.startsWith('.widger/libraries/')) return true;
+  return [settings, ...(settings.bases ?? [])].some((own) => own.components.includes(path) || Object.values(own.types).includes(path));
 }
 
 /** The settings can't be used. `problems` has one sentence for each thing to correct. */
@@ -63,7 +72,7 @@ export function readSettings(text: string | undefined): Settings {
   const own = read.baseSettings(json, '', NO_SETTINGS);
   const settings: Settings = {
     ...own,
-    spec: read.text(json['spec'], 'spec', SPEC_VERSION, /^\d+\.\d+$/, 'a version such as "1.0"'),
+    spec: read.text(json['spec'], 'spec', SPEC_VERSION, SPEC_VERSIONS, `a version that this tool knows, which is ${SPEC_VERSION} or another 1.x`),
     idKey: read.text(json['idKey'], 'idKey', 'x-widger-id', /^[^.\s]+(\.[^.\s]+)*$/, 'a frontmatter key such as "x-widger-id"'),
     bases: read.bases(json['bases'], own),
   };

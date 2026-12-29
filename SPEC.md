@@ -1,6 +1,6 @@
 # Widger — knowledge bases in Git
 
-**Version:** 1.0 draft · **Status:** proposal, nothing is built yet · **Updated:** 2026-12-29
+**Version:** 1.0 draft · **Status:** accepted, being built · **Updated:** 2026-12-29
 
 **Widger** is a way of keeping knowledge bases in a Git repository, and a tool that checks and
 reorganizes them. A knowledge base is a folder of Markdown pages in Google's
@@ -26,6 +26,8 @@ A knowledge base is useful with only Git and a text editor:
 - **Find a page by ID:** `grep -rn "k7m2p9xq4t" .`
 - **Add a page:** write a `.md` file with a `type`, and link to it from `index.md`. The ID can be
   left out; `widger check --fix` adds it later.
+- **Replace a page:** write the new page, and set `status: deprecated` and `superseded_by` in the
+  old one's frontmatter.
 - **Move a page:** move the file, then correct the links to it. This is the step the tool is
   most useful for.
 
@@ -53,7 +55,7 @@ A knowledge base is useful with only Git and a text editor:
   | `spec` | the tool's version | the version of this page that the repository follows |
   | `idKey` | `x-widger-id` | the frontmatter key that holds the ID; dots reach into nested keys (`x-example.id`) |
   | `bases` | found by R-WID-3 | the knowledge bases, each an object with a `path` |
-  | `exclude` | none | folders and files to leave out, as glob patterns |
+  | `exclude` | none | folders and files to leave out, as patterns from the repository root with `*`, `**` and `?` |
   | `pathFields` | OKF's own | more frontmatter fields that hold paths, such as `x-example.editions[].resource` |
   | `types` | none | page type → JSON Schema file ([R-WID-14](#5-types-and-components)) |
   | `components` | none | description files for the viewer's own components ([R-WID-15](#5-types-and-components)) |
@@ -156,7 +158,10 @@ A knowledge base is useful with only Git and a text editor:
   structure of an `index.md`; `move` only corrects links in it. With `index: generated`, the tool
   owns the body of every `index.md` in that knowledge base: one per folder that holds pages,
   listing each page and subfolder with its description, in OKF's form, sorted by title. The root
-  file's frontmatter is kept.
+  file's frontmatter is kept. A page's description comes from its frontmatter, with its `status`
+  in front unless that is `stable`. A folder has no place of its own for a description, so the
+  text that somebody wrote after its entry is kept. An `index.md` in a folder without
+  pages stays as it is, and is deleted when nothing else is in the folder.
 
 ## 7. Checks
 
@@ -296,6 +301,8 @@ Until Grove can load one from a component library, a `PageLink` shows as an ordi
 - It builds on [OKForest](https://github.com/okforest/cli)'s `@okforest/okf` and
   `@okforest/validate`, pinned to an exact version and used behind Widger's own functions, so
   they can be replaced. OKForest skips `.mdx` pages, so Widger maps them in.
+- The npm package contains the code of the packages it uses, with their licenses, so installing it
+  installs nothing else.
 - Frontmatter parsing and heading IDs come from `@immediately-run/mdx-plugins`, so that `check`
   and Grove agree.
 - It is published as `@immediately-run/widger`.

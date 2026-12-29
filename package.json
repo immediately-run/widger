@@ -1,7 +1,6 @@
 {
   "name": "@immediately-run/widger",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0-rc.1",
   "description": "Keep knowledge bases in Git: check and reorganize folders of Open Knowledge Format pages without breaking links.",
   "license": "Apache-2.0",
   "repository": {
@@ -9,6 +8,9 @@
     "url": "git+https://github.com/immediately-run/widger.git"
   },
   "type": "module",
+  "bin": {
+    "widger": "dist/cli/main.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -17,24 +19,40 @@
   },
   "files": [
     "dist/",
+    "skills/",
+    "templates/",
     "SPEC.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": false,
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.json",
-    "test": "npm run typecheck && node --test \"test/*.test.ts\""
-  },
-  "dependencies": {
-    "@immediately-run/mdx-plugins": "0.8.2",
-    "@okforest/okf": "0.22.3"
+    "build": "node scripts/build.ts",
+    "prepack": "npm run build",
+    "typecheck": "tsc -p tsconfig.library.json && tsc -p tsconfig.json",
+    "test": "npm run typecheck && node --test \"test/*.test.ts\"",
+    "test:live": "node test/live/grove.ts && node test/live/check-app.ts && node test/live/agent.ts"
   },
   "devDependencies": {
+    "@immediately-run/mdx-plugins": "0.8.2",
+    "@okforest/okf": "0.22.3",
+    "@okforest/validate": "0.22.3",
+    "@types/mdast": "4.0.4",
     "@types/node": "22.20.8",
     "esbuild": "0.28.2",
-    "typescript": "7.1.2"
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-gfm": "3.1.0",
+    "mdast-util-mdx-expression": "2.0.1",
+    "mdast-util-mdx-jsx": "3.2.2",
+    "micromark-extension-gfm": "3.0.0",
+    "micromark-extension-mdx-expression": "3.0.1",
+    "micromark-extension-mdx-jsx": "3.0.2",
+    "micromark-extension-mdx-md": "2.0.0",
+    "typescript": "7.1.2",
+    "yaml": "2.9.1"
   }
 }

@@ -1,10 +1,12 @@
 ---
 id: WID-10
 title: WID-10 — Add the init command and the agent skills
-status: available
+status: done
 depends_on: [WID-7, WID-8, WID-9]
 order: 100
 tags: [commands]
+assignee: Claude
+updated: 2026-12-29
 ---
 
 **Depends on:** WID-7, WID-8, WID-9.
@@ -19,9 +21,13 @@ A repository should be ready to use after one command, and still work for an age
 
 ### Exit criteria
 
-- [ ] `npm test`: `init` changes no existing page, and running it twice changes nothing
-- [ ] `npm test`: `check` gives no errors straight after `init`
+- [x] `npm test`: `init` changes no existing page, and running it twice changes nothing
+- [x] `npm test`: `check` gives no errors straight after `init`
 
 ## Status
 
 _filed 2026-12-29._
+
+_2026-12-29: claimed by Claude._
+
+_2026-12-29: done._
