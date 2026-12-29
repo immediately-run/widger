@@ -25,6 +25,9 @@ const { metafile } = await build({
   // The Markdown parser has one variant that needs a page's `document`. This is the other one.
   conditions: ['worker'],
   external: ['node:*'],
+  // The package service of immediately.run rewrites private names (`#name`) with functions that the app then
+  // doesn't have, so an app that uses Widger wouldn't start ([WID-18](../tickets/WID-18.md)).
+  supported: Object.fromEntries(['field', 'method', 'accessor', 'static-field', 'static-method', 'static-accessor', 'brand-check'].map((kind) => [`class-private-${kind}`, false])),
   chunkNames: 'shared-[hash]',
   legalComments: 'none',
   metafile: true,

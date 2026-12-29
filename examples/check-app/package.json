@@ -3,9 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "An immediately.run app that runs Widger's check on the knowledge bases in its own repository.",
+  "description": "An immediately.run app that checks the knowledge bases in its own repository, and moves pages in a copy.",
   "dependencies": {
     "@immediately-run/sdk": "0.90.1",
+    "@immediately-run/widger": "1.0.0-rc.3",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   }

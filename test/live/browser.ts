@@ -9,9 +9,10 @@ export interface Page {
   waitForTimeout(ms: number): Promise<void>;
 }
 
-interface Frame {
+export interface Frame {
   url(): string;
   evaluate<T>(run: () => T): Promise<T>;
+  locator(selector: string): { fill(text: string): Promise<void>; click(): Promise<void>; evaluate<T>(run: (element: { textContent: string }) => T): Promise<T> };
   getByRole(role: 'link', options: { name: string }): { first(): { click(options: { timeout: number }): Promise<void> } };
 }
 
