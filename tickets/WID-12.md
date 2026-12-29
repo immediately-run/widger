@@ -1,11 +1,12 @@
 ---
 id: WID-12
 title: WID-12 — Run check in an immediately.run app, as an early trial
-status: in-progress
+status: done
 depends_on: [WID-3]
 order: 120
 tags: [browser]
 assignee: Claude
+updated: 2026-12-29
 ---
 
 **Depends on:** WID-3.
@@ -20,7 +21,7 @@ A small app that loads this library from a pinned commit and shows the findings 
 
 ### Exit criteria
 
-- [ ] a browser test on immediately.run: the app lists the same findings as `widger check --json` for the same files
+- [x] a browser test on immediately.run: the app lists the same findings as `widger check --json` for the same files
 
 ## Status
 
@@ -39,3 +40,5 @@ in the app and on the command line. What had to change:_
 - _A `github:` dependency on a commit can't work, because a commit holds no build. Until Widger is on npm, the
   test builds the library from the commit and puts it beside the app's source. Loading it from npm is tested in
   [WID-18](WID-18.md)._
+
+_2026-12-29: done._
