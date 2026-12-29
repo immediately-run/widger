@@ -25,6 +25,6 @@ test('that check fails for code that uses a Node module', async () => {
 });
 
 test('only src/okforest.ts imports OKForest', () => {
-  const importers = readdirSync(`${root}src`).filter((name) => name.endsWith('.ts')).filter((name) => /from '@okforest/.test(readFileSync(`${root}src/${name}`, 'utf8')));
+  const importers = readdirSync(`${root}src`, { encoding: 'utf8', recursive: true }).filter((name) => name.endsWith('.ts')).filter((name) => /from '@okforest/.test(readFileSync(`${root}src/${name}`, 'utf8')));
   assert.deepEqual(importers, ['okforest.ts']);
 });

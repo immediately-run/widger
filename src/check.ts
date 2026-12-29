@@ -3,8 +3,9 @@ import { comparePaths } from './files.ts';
 import type { FileInput } from './files.ts';
 import { lineOfKey } from './frontmatter.ts';
 import { readRepository } from './repository.ts';
-import { RULES } from './rules.ts';
-import type { Rule } from './rules.ts';
+import type { PageId } from './ids.ts';
+import { RULES } from './rules/index.ts';
+import type { Rule } from './rules/rule.ts';
 import type { BaseSettings, Settings, Severity } from './settings.ts';
 
 export interface Finding {
@@ -34,6 +35,8 @@ export interface CheckResult {
 export interface CheckOptions {
   /** Settings to use in place of the ones in the files. */
   settings?: Settings;
+  /** The IDs on the base branch, from `pageIds`. With them, `check` reports the ones that are gone. */
+  baseIds?: readonly PageId[];
 }
 
 /** Check every knowledge base among the files. Throws a `SettingsError` for settings that can't be used. */
@@ -46,8 +49,9 @@ export function check(files: Iterable<FileInput>, options: CheckOptions = {}): C
     rule.check({
       repository,
       bases,
+      baseIds: options.baseIds,
       report(base, { path, line, key }, message) {
-        const severity = severityOf(rule, base.settings);
+        const severity = severityOf(rule, base?.settings ?? repository.settings);
         if (severity === 'off') return;
         const where = key ? lineOfKey(key.file, key.keys) : line;
         findings.push({ rule: rule.name, severity, path, ...(where === undefined ? {} : { line: where }), message });
@@ -64,6 +68,6 @@ export function check(files: Iterable<FileInput>, options: CheckOptions = {}): C
   };
 }
 
-function severityOf(rule: Rule, settings: BaseSettings): Severity {
+export function severityOf(rule: Pick<Rule, 'name' | 'severity'>, settings: BaseSettings): Severity {
   return Object.hasOwn(settings.rules, rule.name) ? settings.rules[rule.name]! : rule.severity;
 }

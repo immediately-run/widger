@@ -99,7 +99,7 @@ function hasOkfVersion(text: string): boolean {
   return (data['okf_version'] ?? null) !== null;
 }
 
-function readMarkdown(path: string, text: string): MarkdownFile | Page {
+export function readMarkdown(path: string, text: string): MarkdownFile | Page {
   const { data, content, error } = parseFrontmatter(text);
   const [, name, extension] = /([^/]*)\.(mdx?)$/.exec(path)!;
   const file = { path, format: extension as 'md' | 'mdx', text, bodyStart: text.length - content.length, frontmatter: data, ...(error ? { error } : {}) };

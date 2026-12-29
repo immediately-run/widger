@@ -14,6 +14,18 @@ export interface FileInput {
 /** Every file of the repository by its path, with its text as in `FileInput`. */
 export type FileMap = ReadonlyMap<string, string | null | undefined>;
 
+/** A file to write, whole. */
+export interface Change {
+  path: string;
+  text: string;
+}
+
+/** The files as they are after some changes. */
+export function withChanges(files: Iterable<FileInput>, changes: readonly Change[]): FileInput[] {
+  const changed = new Map(changes.map((change) => [change.path, change]));
+  return [...files].map((file) => changed.get(file.path) ?? file);
+}
+
 export function toFileMap(files: Iterable<FileInput>): FileMap {
   const map = new Map<string, string | null | undefined>();
   for (const { path, text } of files) {

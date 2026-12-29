@@ -2,19 +2,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { check } from '../src/index.ts';
-import { RULES } from '../src/rules.ts';
+import { RULES } from '../src/rules/index.ts';
 import { EXAMPLES } from './examples/index.ts';
 import { files } from './helpers.ts';
-import type { RuleExamples } from './helpers.ts';
+import type { Example, RuleExamples } from './helpers.ts';
 
-const findingsOf = (rule: string, repository: Record<string, string | null>): string[] =>
-  check(files(repository))
+const findingsOf = (rule: string, { files: repository, baseIds }: Example): string[] =>
+  check(files(repository), baseIds ? { baseIds } : {})
     .findings.filter((finding) => finding.rule === rule)
     .map(({ path, line }) => (line === undefined ? path : `${path}:${line}`));
 
 for (const [rule, { passes, reported }] of Object.entries(EXAMPLES)) {
-  for (const example of passes) test(`${rule} passes: ${example.name}`, () => assert.deepEqual(findingsOf(rule, example.files), []));
-  for (const example of reported) test(`${rule} reports: ${example.name}`, () => assert.deepEqual(findingsOf(rule, example.files), example.reports));
+  for (const example of passes) test(`${rule} passes: ${example.name}`, () => assert.deepEqual(findingsOf(rule, example), []));
+  for (const example of reported) test(`${rule} reports: ${example.name}`, () => assert.deepEqual(findingsOf(rule, example), example.reports));
 }
 
 const withoutExamples = (rules: readonly string[], examples: Record<string, RuleExamples>): string[] =>
@@ -35,7 +35,7 @@ test('that check finds a rule with no examples, no passing one or no reported on
 
 /** The rules in SPEC.md that later tickets build. */
 const NOT_BUILT = new Set([
-  'id-missing', 'id-invalid', 'id-duplicate', 'id-removed', 'link-broken', 'link-section', 'pagelink-invalid', 'pagelink-stale',
+  'link-broken', 'link-section', 'pagelink-invalid', 'pagelink-stale',
   'mdx-invalid', 'mdx-not-ready', 'library-undescribed', 'component-unknown', 'component-props', 'page-unlisted', 'index-stale',
 ]);
 

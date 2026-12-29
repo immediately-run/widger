@@ -1,13 +1,24 @@
 // Reads a repository's files from disk ([WID-3](../../tickets/WID-3.md)).
 import { execFileSync } from 'node:child_process';
-import { lstatSync, readFileSync } from 'node:fs';
+import { accessSync, constants, lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { FileInput } from '../files.ts';
-import { needsText, readSettings, SETTINGS_PATH } from '../settings.ts';
+import type { Change, FileInput } from '../files.ts';
+import { pageIds } from '../ids.ts';
+import type { PageId } from '../ids.ts';
+import { needsText, readSettings, SETTINGS_PATH, SettingsError } from '../settings.ts';
 import { UsageError } from './usage.ts';
 
 function git(folder: string, ...args: string[]): string {
   return execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8', maxBuffer: 2 ** 30, stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+/** The output of a Git command that is allowed to fail, or undefined if it did. */
+function tryGit(folder: string, ...args: string[]): string | undefined {
+  try {
+    return git(folder, ...args).trim();
+  } catch {
+    return undefined;
+  }
 }
 
 /** The root of the Git repository that a folder is in. */
@@ -32,4 +43,63 @@ export function readFiles(root: string): FileInput[] {
     if (stat.isSymbolicLink()) return [{ path, text: null }];
     return [needsText(path, settings) ? { path, text: readFileSync(join(root, path), 'utf8') } : { path }];
   });
+}
+
+/** Write changes to disk. Checks them all first, and writes none if one can't be written. */
+export function writeChanges(root: string, before: readonly FileInput[], changes: readonly Change[]): void {
+  const texts = new Map(before.map(({ path, text }) => [path, text]));
+  for (const { path } of changes) {
+    // Also differs for a file that isn't UTF-8, where writing the text would change other bytes.
+    if (!readFileSync(join(root, path)).equals(Buffer.from(texts.get(path) ?? ''))) {
+      throw new UsageError(`${path} was changed by something else just now, or isn't UTF-8. Nothing was written`);
+    }
+    try {
+      accessSync(join(root, path), constants.W_OK);
+    } catch {
+      throw new UsageError(`${path} can't be written. Nothing was written`);
+    }
+  }
+  for (const { path, text } of changes) writeFileSync(join(root, path), text);
+}
+
+/** The page IDs at the commit where the current branch left `ref` (R-WID-18). */
+export function idsAtBase(root: string, ref: string): PageId[] {
+  const target = ref.startsWith('-') ? undefined : tryGit(root, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
+  if (!target) throw new UsageError(`Git knows no branch or commit "${ref}". In CI, fetch the full history and use a name such as origin/main`);
+  const commit = tryGit(root, 'merge-base', target, 'HEAD');
+  if (!commit) throw new UsageError(`Git can't tell where this branch left "${ref}". In CI, fetch the full history`);
+
+  const entries = git(root, 'ls-tree', '-r', '-z', '--full-tree', commit).split('\0').flatMap((line) => {
+    const [, mode, type, hash, path] = /^(\d+) (\w+) (\w+)\t([^]*)$/.exec(line) ?? [];
+    return type === 'blob' ? [{ path: path!, hash: hash!, isLink: mode === '120000' }] : [];
+  });
+  const own = entries.find((entry) => entry.path === SETTINGS_PATH && !entry.isLink);
+  const files = (needs: (path: string) => boolean): FileInput[] => {
+    const wanted = entries.filter((entry) => !entry.isLink && needs(entry.path));
+    const texts = readBlobs(root, wanted.map((entry) => entry.hash));
+    const byPath = new Map(wanted.map((entry, i) => [entry.path, texts[i]!]));
+    return entries.map(({ path, isLink }) => (byPath.has(path) ? { path, text: byPath.get(path)! } : isLink ? { path, text: null } : { path }));
+  };
+  // The settings of that commit, so that a branch can't hide a lost ID by changing `idKey`.
+  try {
+    const settings = readSettings(own ? readBlobs(root, [own.hash])[0] : undefined);
+    return pageIds(files((path) => needsText(path, settings)), settings);
+  } catch (error) {
+    if (!(error instanceof SettingsError)) throw error;
+    throw new UsageError(`The settings can't be used at ${commit.slice(0, 10)}, where this branch left "${ref}". Leave out --against until they are corrected there`);
+  }
+}
+
+function readBlobs(root: string, hashes: readonly string[]): string[] {
+  if (hashes.length === 0) return [];
+  const output = execFileSync('git', ['-C', root, 'cat-file', '--batch'], { input: `${hashes.join('\n')}\n`, maxBuffer: 2 ** 30 });
+  const texts: string[] = [];
+  // Each one is "<hash> <type> <size>", a new line, the content and another new line.
+  for (let at = 0; at < output.length; ) {
+    const headerEnd = output.indexOf(10, at);
+    const size = Number(output.toString('utf8', at, headerEnd).split(' ')[2]);
+    texts.push(output.toString('utf8', headerEnd + 1, headerEnd + 1 + size));
+    at = headerEnd + size + 2;
+  }
+  return texts;
 }

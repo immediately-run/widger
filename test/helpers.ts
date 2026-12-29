@@ -1,4 +1,4 @@
-import type { FileInput } from '../src/index.ts';
+import type { FileInput, PageId } from '../src/index.ts';
 
 /** Files from an object of path → text. `null` stands for a file that isn't text. */
 export function files(texts: Record<string, string | null>): FileInput[] {
@@ -16,6 +16,8 @@ export const withFrontmatter = (...lines: string[]): string => `---\n${lines.joi
 export interface Example {
   name: string;
   files: Record<string, string | null>;
+  /** The IDs on the base branch, for the rule that compares with it. */
+  baseIds?: PageId[];
 }
 
 export interface ReportedExample extends Example {

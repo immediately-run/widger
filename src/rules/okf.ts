@@ -1,36 +1,13 @@
-// What a rule is, and all of them (SPEC.md R-WID-17, [WID-3](../tickets/WID-3.md)).
+// The rules about OKF, page types and paths ([WID-3](../../tickets/WID-3.md)).
 import type { FrontmatterError } from '@immediately-run/mdx-plugins/frontmatter';
-import { comparePaths, textOf } from './files.ts';
-import type { Keys } from './frontmatter.ts';
-import { allowKeys, OKF_FIELDS, parseOkfVersion, schemaFindings, schemaProblem } from './okforest.ts';
-import type { KnowledgeBase, MarkdownFile, Repository } from './repository.ts';
-import { SettingsError } from './settings.ts';
-import type { Severity } from './settings.ts';
+import { comparePaths, textOf } from '../files.ts';
+import { allowKeys, OKF_FIELDS, parseOkfVersion, schemaFindings, schemaProblem } from '../okforest.ts';
+import type { Repository } from '../repository.ts';
+import { SettingsError } from '../settings.ts';
+import { at } from './rule.ts';
+import type { Rule } from './rule.ts';
 
-/** Where a rule found something: a line, a key in the frontmatter, or neither for the whole file. */
-export interface Place {
-  path: string;
-  line?: number;
-  key?: { file: MarkdownFile; keys: Keys };
-}
-
-export interface CheckContext {
-  repository: Repository;
-  /** The knowledge bases that have this rule on. */
-  bases: readonly KnowledgeBase[];
-  report(base: KnowledgeBase, place: Place, message: string): void;
-}
-
-export interface Rule {
-  name: string;
-  /** The severity unless the settings give another. */
-  severity: Exclude<Severity, 'off'>;
-  check(context: CheckContext): void;
-}
-
-const at = (file: MarkdownFile, ...keys: Keys): Place => ({ path: file.path, key: { file, keys } });
-
-const frontmatterInvalid: Rule = {
+export const frontmatterInvalid: Rule = {
   name: 'frontmatter-invalid',
   severity: 'error',
   check({ bases, report }) {
@@ -48,7 +25,7 @@ const FRONTMATTER_FAULTS: Record<FrontmatterError['kind'], string> = {
   'not-json': 'Use only text, numbers, true or false, lists and maps in the frontmatter',
 };
 
-const okfVersion: Rule = {
+export const okfVersion: Rule = {
   name: 'okf-version',
   severity: 'error',
   check({ bases, report }) {
@@ -64,7 +41,7 @@ const okfVersion: Rule = {
   },
 };
 
-const typeMissing: Rule = {
+export const typeMissing: Rule = {
   name: 'type-missing',
   severity: 'warning',
   check({ bases, report }) {
@@ -78,7 +55,7 @@ const typeMissing: Rule = {
   },
 };
 
-const typeSchema: Rule = {
+export const typeSchema: Rule = {
   name: 'type-schema',
   severity: 'error',
   check({ repository, bases, report }) {
@@ -108,7 +85,7 @@ function readSchema(repository: Repository, type: string, path: string): Record<
   return allowKeys(schema as Record<string, unknown>, [...OKF_FIELDS, repository.settings.idKey.split('.')[0]!]);
 }
 
-const pathCase: Rule = {
+export const pathCase: Rule = {
   name: 'path-case',
   severity: 'error',
   check({ bases, report }) {
@@ -122,5 +99,3 @@ const pathCase: Rule = {
     }
   },
 };
-
-export const RULES: readonly Rule[] = [frontmatterInvalid, okfVersion, typeMissing, typeSchema, pathCase];

@@ -7,6 +7,8 @@ Checks the knowledge bases in a Git repository.
 
 Commands:
   check            report what is wrong, in every knowledge base
+    --against REF  also report page IDs that were there when this branch left REF
+    --fix          add missing IDs first
     --strict       count warnings as errors
     --json         print the findings as JSON
 

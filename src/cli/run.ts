@@ -1,9 +1,12 @@
 // The `widger` commands ([WID-3](../../tickets/WID-3.md)).
+import { randomBytes } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { check } from '../check.ts';
 import type { CheckResult, Finding } from '../check.ts';
 import { SettingsError } from '../settings.ts';
-import { findRoot, readFiles } from './git.ts';
+import { withChanges } from '../files.ts';
+import { fix } from '../fix.ts';
+import { findRoot, idsAtBase, readFiles, writeChanges } from './git.ts';
 import { HELP, UsageError } from './usage.ts';
 
 export interface Output {
@@ -32,13 +35,25 @@ export function run(args: readonly string[], folder: string): Output {
 const COMMANDS: Record<string, (args: string[], folder: string) => Output> = { check: runCheck };
 
 function runCheck(args: string[], folder: string): Output {
-  const { values } = parseArgs({ args, options: { strict: { type: 'boolean' }, json: { type: 'boolean' } } });
-  const result = check(readFiles(findRoot(folder)));
+  const { values } = parseArgs({
+    args,
+    options: { against: { type: 'string' }, fix: { type: 'boolean' }, strict: { type: 'boolean' }, json: { type: 'boolean' } },
+  });
+  const root = findRoot(folder);
+  let files = readFiles(root);
+  const baseIds = values.against === undefined ? undefined : idsAtBase(root, values.against);
+  const changes = values.fix ? fix(files, { random: randomBytes }) : [];
+  if (changes.length > 0) {
+    writeChanges(root, files, changes);
+    files = withChanges(files, changes);
+  }
+  const result = check(files, baseIds ? { baseIds } : {});
   if (result.bases.length === 0) {
     throw new UsageError('There is no knowledge base in this repository: no index.md with okf_version in its frontmatter');
   }
+  const fixed = changes.map((change) => change.path);
   const failed = result.errors > 0 || (values.strict === true && result.warnings > 0);
-  return { code: failed ? 1 : 0, stdout: values.json ? JSON.stringify(result, null, 2) : describe(result) };
+  return { code: failed ? 1 : 0, stdout: values.json ? JSON.stringify(values.fix ? { ...result, fixed } : result, null, 2) : [...fixed.map((path) => `${path}: repaired`), describe(result)].join('\n') };
 }
 
 function describe(result: CheckResult): string {
