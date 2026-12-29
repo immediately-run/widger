@@ -21,6 +21,8 @@ Publishing a GitHub Release publishes `@immediately-run/widger` to npm. The `pub
    browser, the network and `immediately.run` (`@immediately-run/cli`) on the `PATH`.
 2. In a pull request: `npm version <version> --no-git-tag-version`. Merge it.
 3. On GitHub, *Releases* → *Draft a new release*. Make the tag `v<version>` on `main`, write the notes and publish.
+4. If the version in `SPEC.md` is new, also tag its text: `git tag spec-v<version> v<version>`, then
+   `git push origin spec-v<version>`. `SPEC_HISTORY.md` lists these versions.
 
 A version such as `1.0.0-rc.2` goes to npm's `next` tag, and others to `latest`. If the Git tag isn't the version in
 `package.json`, the job stops before it publishes.

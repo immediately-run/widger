@@ -4,13 +4,11 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { run } from '../src/cli/run.ts';
-import { afterMove, check, EditError, listPages, move, readRepository } from '../src/index.ts';
+import { afterMove, check, EditError, listPages, move } from '../src/index.ts';
 import type { FileInput } from '../src/index.ts';
-import { exists, markdownAt } from '../src/repository.ts';
-import { baseOf, referencesOf } from '../src/links.ts';
-import { causedByMove } from '../src/move.ts';
 import { folder, google, onDisk } from './folder.ts';
 import { files, ROOT_INDEX, withFrontmatter } from './helpers.ts';
+import { moveSafely, moveThereAndBack } from './moves.ts';
 
 const withId = (id: string, ...more: string[]): string => withFrontmatter('type: Note', `title: ${id}`, `x-widger-id: ${id}`, ...more);
 
@@ -27,42 +25,11 @@ const SAMPLE: Record<string, string | null> = {
   'other/o.mdx': `${withId('o1')}\n[a](../kb/a.md) [b](../kb/deep/b.mdx)\n`,
 };
 
-/** Every link that leads to something, by the file it is in. The paths are those from before the move. */
-function linksOf(input: readonly FileInput[], before: (path: string) => string): Record<string, string[]> {
-  const repository = readRepository(input);
-  return Object.fromEntries(
-    [...repository.files.keys()].flatMap((path) => {
-      const file = markdownAt(repository, path);
-      if (!file) return [];
-      const targets = referencesOf(file, baseOf(repository, path)).map(({ target, url }) => (target.kind === 'path' && exists(repository, target.path) ? `${before(target.path)}#${target.section ?? ''}` : url));
-      return [[before(path), targets]];
-    }).sort(([a], [b]) => (a! < b! ? -1 : 1)),
-  );
-}
-
-const undo = (from: string, to: string) => (path: string): string => (path === to || path.startsWith(`${to}/`) ? from + path.slice(to.length) : path);
-
-/** Move, check that nothing else changed its meaning, and return the files. */
-function moveSafely(input: readonly FileInput[], from: string, to: string, warnings: readonly string[] = []): FileInput[] {
-  const edits = move(input, from, to, { random: randomBytes });
-  const result = afterMove(input, edits);
-  const [before, now] = [check(input), check(result)];
-  const caused = causedByMove(before, now, undo(to, from));
-  assert.deepEqual(caused.map((finding) => finding.rule), warnings, `${from} -> ${to} gives no new findings`);
-  assert.deepEqual(edits.findings, caused);
-  assert.deepEqual(linksOf(result, undo(from, to)), linksOf(input, (path) => path), `${from} -> ${to} keeps every link`);
-  return result;
-}
-
 for (const [name, input] of [['the sample', files(SAMPLE)], ["Google's bundles", google()]] as const) {
   test(`moving every page of ${name} to another folder and back keeps every link`, () => {
     const pages = listPages(input);
     assert.ok(pages.length > 3);
-    for (const { path, base } of pages) {
-      const there = `${base}/moved here/(1)/${path.slice(path.lastIndexOf('/') + 1)}`;
-      const back = moveSafely(moveSafely(input, path, there), there, path);
-      assert.deepEqual(back.map((file) => file.path).sort(), input.map((file) => file.path).sort());
-    }
+    for (const page of pages) moveThereAndBack(input, page);
   });
 }
 
