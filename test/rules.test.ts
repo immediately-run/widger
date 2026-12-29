@@ -34,10 +34,7 @@ test('that check finds a rule with no examples, no passing one or no reported on
 });
 
 /** The rules in SPEC.md that later tickets build. */
-const NOT_BUILT = new Set([
-  'pagelink-invalid', 'pagelink-stale',
-  'mdx-invalid', 'mdx-not-ready', 'library-undescribed', 'component-unknown', 'component-props', 'index-stale',
-]);
+const NOT_BUILT = new Set(['index-stale']);
 
 test('the rules and their severities are those in SPEC.md', () => {
   const spec = readFileSync(new URL('../SPEC.md', import.meta.url), 'utf8');

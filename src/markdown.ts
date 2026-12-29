@@ -10,6 +10,7 @@ import { gfm } from 'micromark-extension-gfm';
 import { mdxExpression } from 'micromark-extension-mdx-expression';
 import { mdxJsx } from 'micromark-extension-mdx-jsx';
 import { mdxMd } from 'micromark-extension-mdx-md';
+import { readMdxError } from './mdx.ts';
 import type { MarkdownFile } from './repository.ts';
 
 /** A link, image or link definition in a page's text. */
@@ -49,9 +50,7 @@ function read(file: MarkdownFile): Content {
   try {
     return { ...parse(file, body, true) };
   } catch (error) {
-    const { reason, message, line, place } = error as { reason?: string; message: string; line?: number; place?: { start?: { line: number } } };
-    const at = line ?? place?.start?.line ?? 1;
-    return { ...parse(file, body, false), mdxError: { message: reason ?? message, line: at + linesBefore(file) } };
+    return { ...parse(file, body, false), mdxError: readMdxError(error, linesBefore(file)) };
   }
 }
 

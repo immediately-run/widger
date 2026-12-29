@@ -36,7 +36,7 @@ export interface Settings extends BaseSettings {
 
 /** Whether `check` has to read a file's text, or only has to know that the file exists. */
 export function needsText(path: string, settings: Settings): boolean {
-  if (/\.mdx?$/.test(path) || path === SETTINGS_PATH) return true;
+  if (/\.mdx?$/.test(path) || path === SETTINGS_PATH || /(^|\/)immediately\.run\.json$/.test(path) || path.startsWith('.widger/libraries/')) return true;
   return [settings, ...(settings.bases ?? [])].some((own) => own.components.includes(path) || Object.values(own.types).includes(path));
 }
 

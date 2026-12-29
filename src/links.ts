@@ -1,5 +1,5 @@
 // Where links and path fields lead (SPEC.md R-WID-10 and R-WID-12, [WID-5](../tickets/WID-5.md)).
-import { isInside } from './files.ts';
+import { isInside, pathFrom } from './files.ts';
 import { lineOfKey } from './frontmatter.ts';
 import type { Keys } from './frontmatter.ts';
 import { contentOf } from './markdown.ts';
@@ -64,6 +64,35 @@ export function resolve(url: string, from: string, root: string): Target {
     } else if (part !== '' && part !== '.') parts.push(part);
   }
   return { kind: 'path', path: parts.join('/'), section };
+}
+
+/**
+ * A link's new target, when the file it leads to is now at `to` and the link itself is in `from`.
+ * Keeps the form of the old one: relative or from the root, with its query and section.
+ */
+export function retarget(url: string, from: string, root: string, to: string): string {
+  const [, oldPath, oldRest] = /^([^?#]*)(.*)$/s.exec(url.trim())!;
+  const rest = encode(oldRest!, /[\s()<>\\]/g);
+  const slash = oldPath!.endsWith('/') && to !== '' ? '/' : '';
+  if (oldPath!.startsWith('/') && (to === root || isInside(to, root))) return `/${encodePath(to === root ? '' : pathFrom(root, to))}${to === root ? '' : slash}${rest}`;
+  const here = from.split('/').slice(0, -1);
+  const there = to === '' ? [] : to.split('/');
+  let shared = 0;
+  // The last part of `to` is a file or the folder itself, so it is never left out.
+  while (shared < here.length && shared < there.length - 1 && here[shared] === there[shared]) shared++;
+  const up = here.slice(shared).map(() => '..');
+  const path = encodePath([...up, ...there.slice(shared)].join('/')) || '.';
+  // A first part with a colon would read as a URL's scheme.
+  const start = up.length === 0 && (oldPath!.startsWith('./') || /^[^/]*:/.test(path)) ? './' : '';
+  return `${start}${path}${slash}${rest}`;
+}
+
+/** Encodes what would end the target or change its meaning, in Markdown and in a URL. Other letters stay readable. */
+const encodePath = (path: string): string => encode(path, /[\s%?#()<>"\\`{}|^[\]]|&(?=#?\w+;)/g);
+
+function encode(text: string, characters: RegExp): string {
+  // encodeURIComponent leaves brackets as they are.
+  return text.replace(characters, (character) => (/[()]/.test(character) ? `%${character.charCodeAt(0).toString(16)}` : encodeURIComponent(character)));
 }
 
 function decode(text: string): string {

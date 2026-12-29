@@ -1,13 +1,17 @@
-// The repairs of `check --fix` (SPEC.md R-WID-19, [WID-4](../tickets/WID-4.md)).
+// The repairs of `check --fix` (SPEC.md R-WID-19, [WID-4](../tickets/WID-4.md), [WID-6](../tickets/WID-6.md)).
 import { isMap, isScalar } from 'yaml';
 import { severityOf } from './check.ts';
-import type { Change, FileInput } from './files.ts';
+import { applyEdits, comparePaths, withChanges } from './files.ts';
+import type { Change, Edit, FileInput } from './files.ts';
 import { frontmatterBlock } from './frontmatter.ts';
 import { idsOf, newId, readId } from './ids.ts';
 import type { RandomBytes } from './ids.ts';
+import { retarget } from './links.ts';
+import { pageLinksOf, pageWithId } from './mdx.ts';
 import { readMarkdown, readRepository } from './repository.ts';
 import type { Page, Repository } from './repository.ts';
 import { idMissing } from './rules/ids.ts';
+import { pagelinkStale } from './rules/mdx.ts';
 import type { Settings } from './settings.ts';
 
 export interface FixOptions {
@@ -19,7 +23,29 @@ export interface FixOptions {
 
 /** The changes that repair what has one right answer. What can't be repaired stays a finding of `check`. */
 export function fix(files: Iterable<FileInput>, { settings, random }: FixOptions): Change[] {
-  return addIds(readRepository(files, settings), random);
+  const input = [...files];
+  const added = addIds(readRepository(input, settings), random);
+  const corrected = correctPageLinks(readRepository(withChanges(input, added), settings));
+  // A page can have both repairs. The second one starts from the first.
+  return [...added.filter((change) => !corrected.some(({ path }) => path === change.path)), ...corrected].sort((a, b) => comparePaths(a.path, b.path));
+}
+
+/** Point each stale `PageLink` at the page with its ID, and keep its form and section. */
+function correctPageLinks(repository: Repository): Change[] {
+  const ids = idsOf(repository);
+  const changes: Change[] = [];
+  for (const base of repository.bases) {
+    if (severityOf(pagelinkStale, base.settings) === 'off') continue;
+    for (const file of base.markdown) {
+      const edits = pageLinksOf(file, base).valid.flatMap(({ id, target, link }): Edit[] => {
+        const path = pageWithId(ids, base, id);
+        if (path === undefined || (target.kind === 'path' && target.path === path)) return [];
+        return [{ start: link.start, end: link.end, text: retarget(link.url, file.path, base.path, path) }];
+      });
+      if (edits.length > 0) changes.push({ path: file.path, text: applyEdits(file.text, edits) });
+    }
+  }
+  return changes;
 }
 
 /** Give an ID to each page without one, except where the settings turn `id-missing` off. */

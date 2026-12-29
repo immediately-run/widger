@@ -20,6 +20,25 @@ export interface Change {
   text: string;
 }
 
+/** New text for a part of a file. */
+export interface Edit {
+  start: number;
+  end: number;
+  text: string;
+}
+
+/** The text after some edits, which must not overlap. */
+export function applyEdits(text: string, edits: readonly Edit[]): string {
+  let result = '';
+  let at = 0;
+  for (const edit of [...edits].sort((a, b) => a.start - b.start)) {
+    if (edit.start < at) throw new Error('Two edits change the same text');
+    result += text.slice(at, edit.start) + edit.text;
+    at = edit.end;
+  }
+  return result + text.slice(at);
+}
+
 /** The files as they are after some changes. */
 export function withChanges(files: Iterable<FileInput>, changes: readonly Change[]): FileInput[] {
   const changed = new Map(changes.map((change) => [change.path, change]));
