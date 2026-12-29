@@ -1,11 +1,12 @@
 ---
 id: WID-17
 title: WID-17 — Use Widger in the private repository with two knowledge bases
-status: in-progress
+status: done
 depends_on: [WID-13]
 order: 170
 tags: [adoption]
 assignee: Claude
+updated: 2026-12-29
 ---
 
 **Depends on:** WID-13.
@@ -20,8 +21,8 @@ In that repository, by pull request: settings for both knowledge bases, and `che
 
 ### Exit criteria
 
-- [ ] its CI runs `widger check` with no errors on both knowledge bases, on settings only
-- [ ] the move test from WID-8 passes on every page
+- [x] its CI runs `widger check` with no errors on both knowledge bases, on settings only
+- [x] the move test from WID-8 passes on every page
 
 ## Status
 
@@ -35,3 +36,5 @@ _2026-12-29: the move test passes on all 48 pages._
 
 _2026-12-29: merged. The repository had meanwhile got settings and the check from another change, so the pull request only added
 the comparison with the main branch. The move test passes on all 69 pages that it has now._
+
+_2026-12-29: done._
