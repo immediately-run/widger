@@ -1,11 +1,12 @@
 ---
 id: WID-18
 title: WID-18 — Check and move pages in an immediately.run app
-status: in-progress
+status: done
 depends_on: [WID-12, WID-13]
 order: 180
 tags: [browser]
 assignee: Claude
+updated: 2026-12-29
 ---
 
 **Depends on:** WID-12, WID-13.
@@ -20,7 +21,7 @@ The trial app from WID-12, using the published package, also moves a page and wr
 
 ### Exit criteria
 
-- [ ] a browser test on immediately.run: after the app moves a page, `widger check` on the written files gives no new findings
+- [x] a browser test on immediately.run: after the app moves a page, `widger check` on the written files gives no new findings
 
 ## Status
 
@@ -38,3 +39,5 @@ _2026-12-29: with `1.0.0-rc.3` from npm, `node test/live/check-app.ts` passes: t
 move the same 33 files, with nothing new from `check`. immediately.run loaded it through esm.sh, because its own package
 service can take days to get a new version. That service is where the older releases failed, and it hasn't been tried with
 this one._
+
+_2026-12-29: done._
