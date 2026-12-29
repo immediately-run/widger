@@ -299,6 +299,8 @@ Until Grove can load one from a component library, a `PageLink` shows as an ordi
 - It builds on [OKForest](https://github.com/okforest/cli)'s `@okforest/okf` and
   `@okforest/validate`, pinned to an exact version and used behind Widger's own functions, so
   they can be replaced. OKForest skips `.mdx` pages, so Widger maps them in.
+- The npm package contains the code of the packages it uses, with their licenses, so installing it
+  installs nothing else.
 - Frontmatter parsing and heading IDs come from `@immediately-run/mdx-plugins`, so that `check`
   and Grove agree.
 - It is published as `@immediately-run/widger`.
