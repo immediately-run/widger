@@ -1,26 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { after, test } from 'node:test';
+import { mkdirSync, readFileSync, renameSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { run } from '../src/cli/run.ts';
+import { folder } from './folder.ts';
 import { page, ROOT_INDEX, withFrontmatter } from './helpers.ts';
-
-const folders: string[] = [];
-after(() => folders.forEach((folder) => rmSync(folder, { recursive: true, force: true })));
-
-function folder(texts: Record<string, string>, { git = true } = {}): string {
-  const root = mkdtempSync(join(tmpdir(), 'widger-'));
-  folders.push(root);
-  if (git) execFileSync('git', ['init', '-q', root]);
-  for (const [path, text] of Object.entries(texts)) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), text);
-  }
-  return root;
-}
 
 test('exit code 0 without errors, and 1 with errors', () => {
   const good = run(['check'], folder({ 'index.md': `${ROOT_INDEX}[a](a.md)\n`, 'a.md': withFrontmatter('type: Note', 'x-widger-id: a') }));

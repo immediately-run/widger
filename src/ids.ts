@@ -1,8 +1,9 @@
 // Page IDs (SPEC.md R-WID-5 to R-WID-8, [WID-4](../tickets/WID-4.md)).
 import { isScalar } from 'yaml';
+import { insertLine } from './fields.ts';
 import type { FileInput } from './files.ts';
 import { frontmatterBlock } from './frontmatter.ts';
-import { readRepository } from './repository.ts';
+import { readMarkdown, readRepository } from './repository.ts';
 import type { MarkdownFile, Repository } from './repository.ts';
 import type { Settings } from './settings.ts';
 
@@ -54,6 +55,13 @@ export function idsOf(repository: Repository): Map<string, PageId[]> {
 /** Every page ID among the files. `check` takes the base branch's in this form. */
 export function pageIds(files: Iterable<FileInput>, settings?: Settings): PageId[] {
   return [...idsOf(readRepository(files, settings)).values()].flat();
+}
+
+/** The file's text with one more line, which holds the ID. Undefined where one line can't do it. */
+export function withId(file: MarkdownFile, idKey: string, id: string): string | undefined {
+  const changed = insertLine(file, idKey.split('.'), id);
+  const own = changed === undefined ? undefined : readId(readMarkdown(file.path, changed), idKey);
+  return own?.state === 'valid' && own.id === id ? changed : undefined;
 }
 
 // No vowels, so that an ID can't spell a word, and no `l`, which looks like `1` (R-WID-6).

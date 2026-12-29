@@ -1,7 +1,7 @@
 // Reads a repository's files from disk ([WID-3](../../tickets/WID-3.md)).
 import { execFileSync } from 'node:child_process';
-import { accessSync, constants, lstatSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { accessSync, constants, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import type { Change, FileInput } from '../files.ts';
 import { pageIds } from '../ids.ts';
 import type { PageId } from '../ids.ts';
@@ -31,6 +31,13 @@ export function findRoot(folder: string): string {
   }
 }
 
+/** A path that was typed in a folder, from the repository root. */
+export function fromRoot(root: string, folder: string, path: string): string {
+  const found = relative(realpathSync(root), resolve(realpathSync(folder), path)).split(sep).join('/');
+  if (found === '..' || found.startsWith('../')) throw new UsageError(`${path} is outside the repository`);
+  return found;
+}
+
 /** Every file that Git doesn't ignore, committed or not, with the text of those that Widger reads. */
 export function readFiles(root: string): FileInput[] {
   const listed = git(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0');
@@ -49,6 +56,11 @@ export function readFiles(root: string): FileInput[] {
 export function writeChanges(root: string, before: readonly FileInput[], changes: readonly Change[]): void {
   const texts = new Map(before.map(({ path, text }) => [path, text]));
   for (const { path } of changes) {
+    if (!texts.has(path)) {
+      if (existsSync(join(root, path))) throw new UsageError(`${path} exists already. Nothing was written`);
+      if (tryGit(root, 'check-ignore', '--', path) !== undefined) throw new UsageError(`${path} would be ignored by Git. Nothing was written`);
+      continue;
+    }
     // Also differs for a file that isn't UTF-8, where writing the text would change other bytes.
     if (!readFileSync(join(root, path)).equals(Buffer.from(texts.get(path) ?? ''))) {
       throw new UsageError(`${path} was changed by something else just now, or isn't UTF-8. Nothing was written`);
@@ -59,7 +71,10 @@ export function writeChanges(root: string, before: readonly FileInput[], changes
       throw new UsageError(`${path} can't be written. Nothing was written`);
     }
   }
-  for (const { path, text } of changes) writeFileSync(join(root, path), text);
+  for (const { path, text } of changes) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
 }
 
 /** The page IDs at the commit where the current branch left `ref` (R-WID-18). */

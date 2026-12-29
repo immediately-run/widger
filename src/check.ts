@@ -71,3 +71,10 @@ export function check(files: Iterable<FileInput>, options: CheckOptions = {}): C
 export function severityOf(rule: Pick<Rule, 'name' | 'severity'>, settings: BaseSettings): Severity {
   return Object.hasOwn(settings.rules, rule.name) ? settings.rules[rule.name]! : rule.severity;
 }
+
+/** The findings that weren't there before a change. Lines are left out, because an edit moves them. */
+export function causedBy(before: CheckResult, after: CheckResult): Finding[] {
+  const key = ({ rule, path, message }: Finding): string => JSON.stringify([rule, path, message]);
+  const known = new Set(before.findings.map(key));
+  return after.findings.filter((finding) => !known.has(key(finding)));
+}
