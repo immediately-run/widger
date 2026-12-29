@@ -1,9 +1,9 @@
 {
-  // The library alone. `types` and `lib` leave out Node and the DOM, so using either is a type error.
+  // The library and the command, as they are published.
   "compilerOptions": {
     "target": "ES2023",
     "lib": ["ES2023"],
-    "types": [],
+    "types": ["node"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "rootDir": "src",

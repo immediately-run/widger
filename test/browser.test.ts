@@ -14,9 +14,9 @@ const bundle = (stdin: BuildOptions['stdin'] & object) =>
 
 test('bundles for the browser with no Node module, and runs without Node', async () => {
   const { outputFiles } = await bundle({ contents: "export * from './src/index.ts';" });
-  // A new context has the language itself and nothing else: no process, Buffer, require or fetch.
+  // A new context has only the language itself: no process, Buffer or require. URL is a browser's own.
   const files = [{ path: 'kb/index.md', text: ROOT_INDEX }, { path: 'kb/a.mdx', text: page() }];
-  const found = runInNewContext(`${outputFiles![0]!.text}; JSON.stringify(widger.readRepository(${JSON.stringify(files)}).bases[0].pages.map((p) => p.path))`);
+  const found = runInNewContext(`${outputFiles![0]!.text}; JSON.stringify(widger.readRepository(${JSON.stringify(files)}).bases[0].pages.map((p) => p.path))`, { URL });
   assert.equal(found, '["kb/a.mdx"]');
 });
 
@@ -25,6 +25,6 @@ test('that check fails for code that uses a Node module', async () => {
 });
 
 test('only src/okforest.ts imports OKForest', () => {
-  const importers = readdirSync(`${root}src`).filter((name) => /from '@okforest/.test(readFileSync(`${root}src/${name}`, 'utf8')));
+  const importers = readdirSync(`${root}src`).filter((name) => name.endsWith('.ts')).filter((name) => /from '@okforest/.test(readFileSync(`${root}src/${name}`, 'utf8')));
   assert.deepEqual(importers, ['okforest.ts']);
 });

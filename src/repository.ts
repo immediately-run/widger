@@ -19,6 +19,8 @@ export interface MarkdownFile {
    */
   kind: 'page' | 'index' | 'log' | 'other';
   text: string;
+  /** Where the text after the frontmatter starts, as a position in `text`. */
+  bodyStart: number;
   /** Empty when there is none, and when `error` is set. */
   frontmatter: ParsedFrontmatter;
   /** Why the frontmatter can't be read. */
@@ -72,7 +74,7 @@ export function readRepository(input: Iterable<FileInput>, given?: Settings): Re
   const bases = found.map(({ path, ...rest }, i): KnowledgeBase => {
     const isExcluded = excluder(rest.exclude);
     const own = owned.get(found[i]!)!.filter((file) => !isExcluded(file));
-    const markdown = own.filter((file) => MARKDOWN.test(file)).map((file) => readMarkdown(file, textOf(files, file)));
+    const markdown = own.filter((file) => MARKDOWN.test(file) && files.get(file) !== null).map((file) => readMarkdown(file, textOf(files, file)));
     return { path, settings: rest, files: own, markdown, pages: markdown.filter((file): file is Page => file.kind === 'page') };
   });
   return { settings, files, bases: bases.sort((a, b) => comparePaths(a.path, b.path)) };
@@ -86,14 +88,21 @@ function discoverBases(files: FileMap, paths: readonly string[], settings: Setti
   const isExcluded = excluder(own.exclude);
   return paths
     .filter((path) => /(^|\/)index\.md$/.test(path) && !hasDotName(path) && !isExcluded(path))
-    .filter((path) => (parseFrontmatter(textOf(files, path)).data['okf_version'] ?? null) !== null)
+    .filter((path) => files.get(path) !== null && hasOkfVersion(textOf(files, path)))
     .map((path) => ({ ...own, path: path.slice(0, -'/index.md'.length) }));
 }
 
+function hasOkfVersion(text: string): boolean {
+  const { data, content, error } = parseFrontmatter(text);
+  // With broken frontmatter it still counts, so that `check` reports the fault and doesn't skip the folder.
+  if (error) return /^okf_version[ \t]*:/m.test(text.slice(0, text.length - content.length));
+  return (data['okf_version'] ?? null) !== null;
+}
+
 function readMarkdown(path: string, text: string): MarkdownFile | Page {
-  const { data, error } = parseFrontmatter(text);
+  const { data, content, error } = parseFrontmatter(text);
   const [, name, extension] = /([^/]*)\.(mdx?)$/.exec(path)!;
-  const file = { path, format: extension as 'md' | 'mdx', text, frontmatter: data, ...(error ? { error } : {}) };
+  const file = { path, format: extension as 'md' | 'mdx', text, bodyStart: text.length - content.length, frontmatter: data, ...(error ? { error } : {}) };
   if (name === 'index' || name === 'log') return { ...file, kind: name };
   const type = data['type'];
   return typeof type === 'string' && type.trim() !== '' ? { ...file, kind: 'page', type } : { ...file, kind: 'other' };

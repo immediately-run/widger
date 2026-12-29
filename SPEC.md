@@ -1,6 +1,6 @@
 # Widger — knowledge bases in Git
 
-**Version:** 1.0 draft · **Status:** proposal, nothing is built yet · **Updated:** 2026-12-29
+**Version:** 1.0 draft · **Status:** accepted, being built · **Updated:** 2026-12-29
 
 **Widger** is a way of keeping knowledge bases in a Git repository, and a tool that checks and
 reorganizes them. A knowledge base is a folder of Markdown pages in Google's
@@ -53,7 +53,7 @@ A knowledge base is useful with only Git and a text editor:
   | `spec` | the tool's version | the version of this page that the repository follows |
   | `idKey` | `x-widger-id` | the frontmatter key that holds the ID; dots reach into nested keys (`x-example.id`) |
   | `bases` | found by R-WID-3 | the knowledge bases, each an object with a `path` |
-  | `exclude` | none | folders and files to leave out, as glob patterns |
+  | `exclude` | none | folders and files to leave out, as patterns from the repository root with `*`, `**` and `?` |
   | `pathFields` | OKF's own | more frontmatter fields that hold paths, such as `x-example.editions[].resource` |
   | `types` | none | page type → JSON Schema file ([R-WID-14](#5-types-and-components)) |
   | `components` | none | description files for the viewer's own components ([R-WID-15](#5-types-and-components)) |
