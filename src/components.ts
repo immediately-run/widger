@@ -1,4 +1,4 @@
-// Which components a knowledge base can use (SPEC.md R-WID-15, [WID-6](../tickets/WID-6.md)).
+// Which components a knowledge base can use (SPEC.md R-WID-15, spec/TOOL_SPEC.md R-WID-29, [WID-6](../tickets/WID-6.md)).
 import { textOf } from './files.ts';
 import type { KnowledgeBase, Repository } from './repository.ts';
 import { SettingsError } from './settings.ts';

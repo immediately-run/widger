@@ -50,4 +50,4 @@ or a list such as '[a, b]'.
 
 Exit codes of check: 0 no errors, 1 errors found, 2 it could not run.
 Exit codes of the others: 0 done, 1 list --id found no page, 2 nothing was changed.
-The rules: https://github.com/immediately-run/widger/blob/main/SPEC.md`;
+The rules: https://github.com/immediately-run/widger/blob/main/spec/TOOL_SPEC.md`;

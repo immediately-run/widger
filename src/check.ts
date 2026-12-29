@@ -1,4 +1,4 @@
-// Runs the rules over a repository (SPEC.md R-WID-17, [WID-3](../tickets/WID-3.md)).
+// Runs the rules over a repository (spec/TOOL_SPEC.md R-WID-17, [WID-3](../tickets/WID-3.md)).
 import { comparePaths } from './files.ts';
 import type { FileInput } from './files.ts';
 import { lineOfKey } from './frontmatter.ts';

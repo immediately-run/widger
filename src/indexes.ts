@@ -1,4 +1,4 @@
-// Writes the index files of a knowledge base with `index: generated` (SPEC.md R-WID-16, [WID-9](../tickets/WID-9.md)).
+// Writes the index files of a knowledge base with `index: generated` (SPEC.md R-WID-16, spec/TOOL_SPEC.md R-WID-28, [WID-9](../tickets/WID-9.md)).
 import { applyEdits, comparePaths, pathFrom } from './files.ts';
 import type { Change, Edit, FileInput } from './files.ts';
 import { lineEnd } from './fields.ts';

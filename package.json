@@ -21,7 +21,8 @@
     "dist/",
     "skills/",
     "templates/",
-    "SPEC.md"
+    "SPEC.md",
+    "spec/"
   ],
   "publishConfig": {
     "access": "public"

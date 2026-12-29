@@ -7,8 +7,9 @@ A knowledge base is a folder of Markdown pages in Google's
 Widger checks those pages, moves them, and corrects every link on the way. It adds what OKF leaves open:
 an ID that stays with a page when it moves, several knowledge bases in one repository, and MDX pages.
 
-It is a format and a command, not a wiki or a service. The pages stay useful with only Git and a text
-editor. Widger does for knowledge bases what [Dibber](https://github.com/immediately-run/dibber) does for tickets.
+It is a format and a command, not a wiki or a service. The format is a small extension of OKF with
+[a specification of its own](SPEC.md), so the pages stay useful with only Git and a text editor, and other tools can
+read them. Widger does for knowledge bases what [Dibber](https://github.com/immediately-run/dibber) does for tickets.
 
 > 1.0 isn't out yet. Release candidates are published to npm as `@immediately-run/widger@next`. You can also run it
 > from a clone: `npm ci`, then `node <clone>/src/cli/main.ts` in place of `widger`.
@@ -47,7 +48,12 @@ In CI, `widger check --against origin/main` also reports page IDs that a branch 
 
 `.widger/config.json` holds them, and most knowledge bases need none beyond the folder. They can require fields
 for a type of page, turn rules off or up, name more fields that hold paths, and keep another tool's ID field.
-[SPEC.md](SPEC.md) describes each setting and each rule.
+
+## The specifications
+
+- **[The format](SPEC.md):** what is in the files. It adds page IDs, settings, MDX pages and a few smaller things to
+  Google's OKF 0.3, and says what other OKF tools make of each.
+- **[The tool](spec/TOOL_SPEC.md):** what each command and each check does.
 
 ## As a library
 

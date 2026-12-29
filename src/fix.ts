@@ -1,4 +1,4 @@
-// The repairs of `check --fix` (SPEC.md R-WID-19, [WID-4](../tickets/WID-4.md), [WID-6](../tickets/WID-6.md)).
+// The repairs of `check --fix` (spec/TOOL_SPEC.md R-WID-19, [WID-4](../tickets/WID-4.md), [WID-6](../tickets/WID-6.md)).
 import { severityOf } from './check.ts';
 import { applyEdits, comparePaths, withChanges } from './files.ts';
 import type { Change, Edit, FileInput } from './files.ts';

@@ -15,7 +15,7 @@ tags: [release]
 
 ### What to build
 
-Take the definition of done out of `SPEC.md`, start `SPEC_HISTORY.md`, tag `spec-v1.0` and publish. **This waits on the owner,** who makes the release.
+Take the definition of done out of `spec/TOOL_SPEC.md`, start `SPEC_HISTORY.md`, tag `spec-v1.0` and publish. **This waits on the owner,** who makes the release.
 
 ### Exit criteria
 
