@@ -1,4 +1,4 @@
-// Moves a page or folder, and corrects every link that it affects (SPEC.md R-WID-23, [WID-8](../tickets/WID-8.md)).
+// Moves a page or folder, and corrects every link that it affects (spec/TOOL_SPEC.md R-WID-23, [WID-8](../tickets/WID-8.md)).
 import { isScalar } from 'yaml';
 import { check } from './check.ts';
 import type { CheckResult, Finding } from './check.ts';

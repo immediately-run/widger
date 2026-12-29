@@ -1,4 +1,4 @@
-// Lists pages, makes new ones and changes their fields (SPEC.md R-WID-21, [WID-7](../tickets/WID-7.md)).
+// Lists pages, makes new ones and changes their fields (spec/TOOL_SPEC.md R-WID-21, [WID-7](../tickets/WID-7.md)).
 import { causedBy, check } from './check.ts';
 import { normalizePath } from './files.ts';
 import type { Change, FileInput } from './files.ts';

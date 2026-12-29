@@ -30,3 +30,6 @@ packed file in an empty folder and uses its command, library and types, and ther
 
 _2026-12-29: with the owner's approval, `ci.yml` got the job that publishes. The version is `1.0.0-rc.1`. Left for the
 owner: the steps under "Once, by the owner" in [docs/releasing.md](../docs/releasing.md)._
+
+_2026-12-29: the owner made the package on npm, with a placeholder `0.0.0-stage`, and set up trusted publishing. The
+first real version, `1.0.0-rc.1`, comes from publishing the GitHub Release `v1.0.0-rc.1`._

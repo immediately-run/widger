@@ -1,4 +1,4 @@
-// All the rules (SPEC.md R-WID-17).
+// All the rules (spec/TOOL_SPEC.md R-WID-17).
 import { idDuplicate, idInvalid, idMissing, idRemoved } from './ids.ts';
 import { indexStale } from './indexes.ts';
 import { linkBroken, linkSection, pageUnlisted } from './links.ts';

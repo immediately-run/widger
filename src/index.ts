@@ -1,4 +1,4 @@
-// Widger's library: files in, findings and edits out (SPEC.md R-WID-25).
+// Widger's library: files in, findings and edits out (spec/TOOL_SPEC.md R-WID-25).
 export { check } from './check.ts';
 export type { CheckOptions, CheckResult, Finding } from './check.ts';
 export type { Change, FileInput, FileMap } from './files.ts';

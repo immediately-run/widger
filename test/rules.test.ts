@@ -33,8 +33,8 @@ test('that check finds a rule with no examples, no passing one or no reported on
   }), ['a', 'b', 'c']);
 });
 
-test('the rules and their severities are those in SPEC.md', () => {
-  const spec = readFileSync(new URL('../SPEC.md', import.meta.url), 'utf8');
+test('the rules and their severities are those in the specification', () => {
+  const spec = readFileSync(new URL('../spec/TOOL_SPEC.md', import.meta.url), 'utf8');
   const table = [...spec.matchAll(/^ *\| `([a-z-]+)` \| (error|warning) \|/gm)].map(([, name, severity]) => `${name} ${severity}`);
   assert.equal(table.length, 20);
   assert.deepEqual(RULES.map(({ name, severity }) => `${name} ${severity}`).sort(), table.sort());

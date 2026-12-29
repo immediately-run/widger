@@ -6,8 +6,8 @@ Publishing a GitHub Release publishes `@immediately-run/widger` to npm. The `pub
 
 ## Once, by the owner
 
-1. **Publish the first version by hand.** npm accepts a trusted publisher only for a package that exists. In a clean
-   checkout of `main`, signed in to npm: `npm ci`, then `npm publish --tag next`.
+1. **Make the package on npm.** npm accepts a trusted publisher only for a package that exists. Done on 2026-12-29,
+   with the placeholder version `0.0.0-stage`.
 2. **On npmjs.com,** open the package → *Settings* → *Trusted publishing* → *GitHub Actions*, and enter the
    organization `immediately-run`, the repository `widger`, the workflow `ci.yml` and the environment `npm`.
 3. **On GitHub,** *Settings* → *Environments* → *New environment* `npm`. Limit it to tags that match `v*`. Add yourself

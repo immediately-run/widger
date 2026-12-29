@@ -1,4 +1,4 @@
-// The `init` command (SPEC.md R-WID-21 and R-WID-24, [WID-10](../../tickets/WID-10.md)).
+// The `init` command (spec/TOOL_SPEC.md R-WID-21 and R-WID-24, [WID-10](../../tickets/WID-10.md)).
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';

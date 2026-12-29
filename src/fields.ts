@@ -1,4 +1,4 @@
-// Changes single fields in a page's frontmatter (SPEC.md R-WID-22, [WID-7](../tickets/WID-7.md)).
+// Changes single fields in a page's frontmatter (spec/TOOL_SPEC.md R-WID-22, [WID-7](../tickets/WID-7.md)).
 import type { FrontmatterValue, ParsedFrontmatter } from './values.ts';
 import { isMap, isScalar, isSeq, stringify } from 'yaml';
 import type { Pair, Scalar, YAMLSeq } from 'yaml';
