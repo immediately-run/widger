@@ -1,0 +1,206 @@
+<!doctype html>
+<!-- Widger's website: one self-contained page ([WID-22](../../tickets/WID-22.md)).
+     Edit this file, style.css and site.js, then run `npm run site`. It writes site/index.html,
+     which the Pages workflow publishes as the site's root page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widger: Git as your knowledge base</title>
+<meta name="description" content="Widger keeps knowledge bases as plain Markdown pages next to your code. You and your coding agent write them, check them and move them without breaking links.">
+<link rel="canonical" href="https://immediately-run.github.io/widger/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#fcfefe" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1726" media="(prefers-color-scheme: dark)">
+<!-- Search results and link previews. The Pages workflow publishes the image beside this page
+     (`site-files` in .github/workflows/cache.yml). A preview needs its absolute URL. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Widger">
+<meta property="og:url" content="https://immediately-run.github.io/widger/">
+<meta property="og:title" content="Widger: Git as your knowledge base">
+<meta property="og:description" content="Plain Markdown pages next to your code that you and your coding agent can move without breaking links.">
+<meta property="og:image" content="https://immediately-run.github.io/widger/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Widger's owl beside the words: Git as your knowledge base. Move pages without breaking links.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Widger: Git as your knowledge base">
+<meta name="twitter:description" content="Plain Markdown pages next to your code that you and your coding agent can move without breaking links.">
+<meta name="twitter:image" content="https://immediately-run.github.io/widger/og-image.png">
+<meta name="twitter:image:alt" content="Widger's owl beside the words: Git as your knowledge base. Move pages without breaking links.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Widger",
+  "description": "Knowledge bases as plain Markdown pages in your Git repository, for you and your coding agent. A command-line tool, a library, agent skills and an open format.",
+  "url": "https://immediately-run.github.io/widger/",
+  "image": "https://immediately-run.github.io/widger/og-image.png",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Node.js)",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "downloadUrl": "https://www.npmjs.com/package/@immediately-run/widger",
+  "sameAs": ["https://github.com/immediately-run/widger"]
+}
+</script>
+<!-- Files beside this page, not data: URIs, so that search engines can show one. -->
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<style>:root { --icon: url("{{ICON}}"); }
+{{STYLE}}</style>
+{{ANALYTICS}}
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><span class="icon brand-icon" aria-hidden="true"></span>Widger</a>
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#agents">For agents</a>
+    <a href="https://github.com/immediately-run/widger#commands" data-event="Commands">Commands</a>
+    <a href="https://github.com/immediately-run/widger/blob/main/SPEC.md" data-event="Spec">Spec</a>
+    <a class="gh" href="https://github.com/immediately-run/widger" data-event="GitHub">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-text">
+    <h1>Git as your knowledge base.</h1>
+    <p class="tagline">Move pages without breaking links.</p>
+    <p class="lead">Widger keeps what you know as plain Markdown pages next to your code. Your coding agent finds answers in them, writes new ones and reorganizes them, and you review every change in the same pull request.</p>
+
+    <div class="prompt">
+      <p class="prompt-label">Paste this into Claude Code, Codex, opencode or Antigravity:</p>
+      <div class="copyable">
+        <code id="prompt">Set up a Widger knowledge base in this repo by following https://immediately-run.github.io/widger/</code>
+        <button type="button" data-copy="prompt" data-event="Copy prompt">Copy</button>
+      </div>
+      <p class="or">Or in a terminal:
+        <span class="copyable inline"><code id="npx">npx -y @immediately-run/widger init docs/kb</code><button type="button" data-copy="npx" data-event="Copy npx">Copy</button></span>
+      </p>
+    </div>
+    <p class="facts">Free and open source · No account · No server · Nothing to host</p>
+  </div>
+  <div class="icon mascot" role="img" aria-label="Widger's icon: the face of an owl in blue and teal"></div>
+</section>
+
+<section class="file">
+  <h2>A page is just a file.</h2>
+  <div class="file-grid">
+    <pre class="tree" aria-label="A repository using Widger"><span class="dim">my-app/</span>
+├─ src/
+├─ docs/kb/
+│  ├─ index.md
+│  ├─ decisions/
+│  │  ├─ use-postgres.md
+│  │  └─ use-sqlite.md  <span class="tag">deprecated</span>
+│  └─ lessons/
+│     └─ retry-webhooks.md
+└─ .widger/config.json</pre>
+    <pre class="page" aria-label="docs/kb/decisions/use-postgres.md"><span class="fname">docs/kb/decisions/use-postgres.md</span><span class="fm">---
+type: Decision
+title: Use Postgres
+x-widger-id: p8jb67d0c7
+---</span>
+
+<b># Use Postgres</b>
+
+Webhooks arrive in parallel, and <span class="fm">[SQLite](use-sqlite.md)</span>
+allows one writer at a time.
+
+See also <span class="fm">[how we retry them](../lessons/retry-webhooks.md)</span>.</pre>
+  </div>
+  <p class="caption">GitHub renders it. Your editor opens it. Your agent greps it. The ID stays with the page wherever it goes.</p>
+</section>
+
+<section class="loop" id="how">
+  <h2>Write it. Move it. Check it.</h2>
+  <ol class="steps">
+    <li>
+      <span class="num">1</span>
+      <h3>Write it</h3>
+      <p class="say">“Write down why we use Postgres.”</p>
+      <p>Your agent adds a page with a type, a title and an ID, and links to it from <code>index.md</code>.</p>
+    </li>
+    <li>
+      <span class="num">2</span>
+      <h3>Move it</h3>
+      <p class="say">“Sort the lessons by topic.”</p>
+      <p><code>widger move</code> takes a page or a whole folder to its new place and corrects every link to it.</p>
+    </li>
+    <li>
+      <span class="num">3</span>
+      <h3>Check it</h3>
+      <p class="say">“Did we break anything?”</p>
+      <p><code>widger check</code> reports broken links, repeated IDs and missing fields, on your computer or in CI.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="why">
+  <h2>Made to be reorganized.</h2>
+  <div class="cards">
+    <div class="card"><h3>IDs that stay</h3><p>A page keeps its ID when it moves or gets a new name. In CI, <code>check</code> can fail a change that loses one.</p></div>
+    <div class="card"><h3>Small diffs</h3><p>Widger changes only the lines it has to. It never commits, pushes or uses the network.</p></div>
+    <div class="card"><h3>No lock-in</h3><p>The pages live in Git with your code, and stay useful with only a text editor.</p></div>
+    <div class="card"><h3>An open format</h3><p>Google’s <a href="https://github.com/open-knowledge-format/open-knowledge-format" data-event="OKF">Open Knowledge Format</a> with a few additions, in a short <a href="https://github.com/immediately-run/widger/blob/main/SPEC.md" data-event="Spec">spec</a>.</p></div>
+  </div>
+  <div class="wiki">
+    <div>
+      <h3>Read it as a wiki.</h3>
+      <p>Add <code>--grove</code> to <code>widger init</code>, push to a public GitHub repository, and your pages open as a wiki on immediately.run. There’s nothing to build or host, because the files are the wiki.</p>
+    </div>
+    <a class="wiki-link" href="https://immediately.run/present/github/immediately-run/widger/main/bundle/examples/gardening/" data-event="Wiki">Open the example wiki →</a>
+  </div>
+  <p class="team">Want your tickets in Git too? <a href="https://immediately-run.github.io/dibber/" data-event="Dibber">Dibber</a> does for them what Widger does for knowledge.</p>
+</section>
+
+<section class="name">
+  <span class="icon name-icon" aria-hidden="true"></span>
+  <div>
+    <h2>Why “Widger”?</h2>
+    <p>A widger is a small garden tool. It lifts a seedling with the soil still on its roots, so the plant keeps growing in its new place. Widger moves a page with its links.</p>
+  </div>
+</section>
+
+<section class="agents" id="agents">
+  <h2>For coding agents</h2>
+  <p class="agents-intro">If a person asked you to set up Widger in their repository, do this. People: this is exactly what your agent will do.</p>
+  <ol class="agent-steps">
+    <li>Check that Node.js 22.18 or later is installed (<code>node --version</code>). If it isn’t, tell the person and stop.</li>
+    <li>Choose the folder: the one that already holds the repository’s notes or decisions, or else <code>docs/kb</code>. Ask the person if several would fit.</li>
+    <li>Run <code>npx -y @immediately-run/widger init docs/kb</code>, using your folder. It adds an <code>index.md</code>, <code>.widger/config.json</code>, an <code>AGENTS.md</code> section, and three skills in <code>.agents/skills/</code> and <code>.claude/skills/</code>. It keeps the text of your files.</li>
+    <li>If the folder already had pages, give each one a <code>type</code> in its frontmatter, such as <code>Decision</code> or <code>Guide</code>, and link to it from <code>index.md</code>.</li>
+    <li>Run <code>npx -y @immediately-run/widger check --fix</code>. It adds missing IDs, and must report no errors.</li>
+    <li>Tell the person what was added, and commit it when they agree. The skills load in your next session.</li>
+    <li>Ask what they’d like to write down first, and make it their first page.</li>
+  </ol>
+  <p class="agents-more">The same steps as Markdown: <a href="https://raw.githubusercontent.com/immediately-run/widger/main/docs/install.md">docs/install.md</a>. The whole project for agents: <a href="llms.txt">llms.txt</a>.</p>
+</section>
+
+<section class="again">
+  <h2>Try it in your repo.</h2>
+  <div class="copyable">
+    <code id="prompt2">Set up a Widger knowledge base in this repo by following https://immediately-run.github.io/widger/</code>
+    <button type="button" data-copy="prompt2" data-event="Copy prompt">Copy</button>
+  </div>
+</section>
+</main>
+
+<footer>
+  <nav>
+    <a href="https://github.com/immediately-run/widger" data-event="GitHub">GitHub</a>
+    <a href="https://www.npmjs.com/package/@immediately-run/widger" data-event="npm">npm</a>
+    <a href="https://github.com/immediately-run/widger/blob/main/SPEC.md" data-event="Spec">Spec</a>
+    <a href="llms.txt">llms.txt</a>
+  </nav>
+  <p class="made">Made with <span role="img" aria-label="love">❤️</span> by the builders of <a href="https://immediately.run" data-event="immediately.run">immediately.run</a>.</p>
+  <p>Apache-2.0. The Open Knowledge Format comes from Google and its contributors, who haven’t reviewed or endorsed Widger. {{ANALYTICS_NOTE}}</p>
+</footer>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Widger
+
+> Knowledge bases as plain Markdown pages in a Git repository, for a person and their coding agent. The format is Google's Open Knowledge Format 0.3 with a few additions, such as an ID that stays with a page when it moves. An optional command (`npx -y @immediately-run/widger`) checks the pages and moves them without breaking links. It comes with agent skills and a TypeScript library that also works in a browser.
+
+## Set up
+
+- [Install guide for coding agents](https://raw.githubusercontent.com/immediately-run/widger/main/docs/install.md): set Widger up in the current repository, step by step
+
+## Reference
+
+- [The format](https://raw.githubusercontent.com/immediately-run/widger/main/SPEC.md): what is in the files, rule by rule (R-WID-n)
+- [The tool](https://raw.githubusercontent.com/immediately-run/widger/main/spec/TOOL_SPEC.md): what each command and each check does
+- [History of the format](https://raw.githubusercontent.com/immediately-run/widger/main/SPEC_HISTORY.md): every version, newest first
+- [README](https://raw.githubusercontent.com/immediately-run/widger/main/README.md): the commands, the settings and the library
+
+## Optional
+
+- [Website](https://immediately-run.github.io/widger/): the same install steps, for people
+- [Example](https://raw.githubusercontent.com/immediately-run/widger/main/examples/gardening/index.md): a small knowledge base
