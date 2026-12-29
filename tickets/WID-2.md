@@ -1,10 +1,12 @@
 ---
 id: WID-2
 title: WID-2 — Set up the TypeScript package, and read settings and pages
-status: available
+status: done
 depends_on: []
 order: 20
 tags: [library]
+assignee: Claude
+updated: 2026-12-29
 ---
 
 **Depends on:** none.
@@ -19,10 +21,14 @@ The package and its tests, and library functions that take files and settings an
 
 ### Exit criteria
 
-- [ ] `npm test`: finds several knowledge bases in one repository, one inside another, and those listed in `bases`
-- [ ] `npm test`: reads `.md` and `.mdx` pages, leaves out `exclude`, and treats `index` and `log` as reserved in both extensions
-- [ ] `npm test`: the library bundles for the browser with no Node module in it
+- [x] `npm test`: finds several knowledge bases in one repository, one inside another, and those listed in `bases`
+- [x] `npm test`: reads `.md` and `.mdx` pages, leaves out `exclude`, and treats `index` and `log` as reserved in both extensions
+- [x] `npm test`: the library bundles for the browser with no Node module in it
 
 ## Status
 
 _filed 2026-12-29._
+
+_2026-12-29: claimed by Claude._
+
+_2026-12-29: done._

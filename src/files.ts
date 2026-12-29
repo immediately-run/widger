@@ -1,0 +1,54 @@
+// The files a caller hands in, and the paths they go by ([WID-2](../tickets/WID-2.md)).
+
+/** One file of the repository. Leave `text` out for a file that isn't text, such as an image. */
+export interface FileInput {
+  /** The path from the repository root, with `/` between folders. */
+  path: string;
+  text?: string;
+}
+
+/** Every file of the repository by its path. The value is undefined for a file that isn't text. */
+export type FileMap = ReadonlyMap<string, string | undefined>;
+
+export function toFileMap(files: Iterable<FileInput>): FileMap {
+  const map = new Map<string, string | undefined>();
+  for (const { path, text } of files) {
+    if (normalizePath(path) !== path || path === '') {
+      throw new Error(`"${path}" is not a path from the repository root, such as "docs/index.md"`);
+    }
+    if (map.has(path)) throw new Error(`"${path}" is in the files twice`);
+    map.set(path, text);
+  }
+  return map;
+}
+
+/** The text of a file that has to be text. */
+export function textOf(files: FileMap, path: string): string {
+  const text = files.get(path);
+  if (text === undefined) throw new Error(`"${path}" was passed in without its text`);
+  return text;
+}
+
+/**
+ * A path from the repository root in its one form: no `.` parts and no `/` at the end. The root is
+ * `''`. Undefined for a path that is absolute, leaves the repository or isn't written with `/`.
+ */
+export function normalizePath(path: string): string | undefined {
+  if (path.startsWith('/') || path.includes('\\')) return undefined;
+  const parts = path.split('/').filter((part) => part !== '' && part !== '.');
+  return parts.includes('..') ? undefined : parts.join('/');
+}
+
+export function isInside(path: string, folder: string): boolean {
+  return folder === '' || path.startsWith(`${folder}/`);
+}
+
+/** `path` as seen from a folder that holds it. */
+export function pathFrom(folder: string, path: string): string {
+  return folder === '' ? path : path.slice(folder.length + 1);
+}
+
+/** The order of paths in every result: the same on every machine, whatever its language. */
+export function comparePaths(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
